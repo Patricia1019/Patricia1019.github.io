@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A Carnegie Mellon University research project on robot assistance informed by assembly progress, human motion, and speech.">
+  <link rel="canonical" href="https://patricia1019.github.io/HRC2026/">
+  <meta name="theme-color" content="#102a2a">
+  <title>Robustifying Long-term Human-Robot Collaboration | CMU</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="site.js" defer></script>
+</head>
+<body>
+<header class="masthead">
+  <div class="shell top">
+    <a class="lab" href="https://patricia1019.github.io/publications/">Peiqi Yu’s publications</a>
+    <nav aria-label="Sections">
+      <a href="#demo">Demo</a><a href="#framework">Framework</a><a href="#results">Results</a><a href="#citation">Citation</a>
+    </nav>
+  </div>
+</header>
+<main id="top">
+  <section class="hero">
+    <div class="shell hero-grid">
+      <div class="hero-copy">
+        <h1>Robustifying Long-term Human-Robot Collaboration through an Intent- and Progress-Aware Framework</h1>
+        <p class="authors">Peiqi Yu<sup>†</sup>, Yuner Zhang<sup>†</sup>, Abulikemu Abuduweili, Jianlin Dou, Ruixuan Liu, and Changliu Liu</p>
+        <p class="equal">† Equal contribution</p>
+        <div class="actions">
+          <a class="button primary" href="assets/paper.pdf">Read the manuscript</a>
+          <a class="button secondary" href="https://arxiv.org/abs/2411.15711">arXiv record</a>
+        </div>
+      </div>
+      <figure class="hero-image">
+        <img src="assets/experimental_setup4.png" alt="Experimental workspace with the KINOVA GEN3 robot, human collaborator, and toy car assembly parts." width="1819" height="1297">
+        <figcaption>Human-led assembly with a KINOVA GEN3 robot</figcaption>
+      </figure>
+    </div>
+  </section>
+  <section class="shell split" id="demo">
+    <div>
+      <h2>Assembly demonstration</h2>
+      <p>The collaborator builds the toy car while the robot delivers parts, rotates the base, and lifts the car body. The middle and top structures can be assembled in more than one order, so the robot uses the current build state and the collaborator’s cues to choose how to help.</p>
+      <a class="text-link" href="https://www.youtube.com/watch?v=uQEDsGZp1uM">Watch on YouTube</a>
+    </div>
+    <div class="video">
+      <button type="button" id="play" aria-label="Play the toy car assembly demonstration">
+        <img src="assets/thumbnail.jpg" alt="" width="1170" height="869" loading="lazy">
+        <span class="play-pill"><span class="play-icon" aria-hidden="true"></span>Play video</span>
+      </button>
+    </div>
+  </section>
+  <section class="band" id="framework">
+    <div class="shell">
+      <h2>How the robot chooses when to help</h2>
+      <p class="intro">Reaching for a connector tells the robot that a tube may be needed. The same reach can call for a short tube or a long one, depending on what is already assembled. The system combines three cues to choose an action.</p>
+      <div class="framework-figures">
+        <figure class="diagram">
+          <a href="assets/task-graph.webp"><img src="assets/task-graph.webp" alt="Toy car task graph showing assembly stages, possible human actions, and corresponding robot assistance." loading="lazy"></a>
+          <figcaption>The task graph links assembly stages, human actions, and robot assistance.</figcaption>
+        </figure>
+        <figure class="diagram">
+          <a href="assets/assistance-pipeline.webp"><img src="assets/assistance-pipeline.webp" alt="System pipeline combining structure estimation, motion prediction, and speech recognition to select robot assistance." loading="lazy"></a>
+          <figcaption>Assembly progress, human motion, and speech feed the assistance planner.</figcaption>
+        </figure>
+      </div>
+      <dl class="method">
+        <div><dt>Track assembly progress</dt><dd>The camera captures color and depth. The system matches detected parts to the target structure to estimate what is already installed. Assembly rules identify feasible next parts, and a graph convolutional network ranks the eligible tubes.</dd></div>
+        <div><dt>Infer human intent</dt><dd>The system selects the active collaborator, then uses five pose frames to forecast the next five. It classifies the combined motion as reaching for connectors, screws, or wheels, or as no action.</dd></div>
+        <div><dt>Select robot assistance</dt><dd>The predicted human action determines when to help. Assembly progress guides which part to deliver. A recognized speech command takes priority and can redirect or stop the robot.</dd></div>
+      </dl>
+      <div class="example">
+        <h3>When either tube can go first</h3>
+        <p>The collaborator reaches for a connector, and the robot prepares to deliver the short tube ranked highest for the current structure. The collaborator says “long,” and the robot switches to the long tube. After installation, a new depth observation updates the assembly state and the next recommendation.</p>
+      </div>
+    </div>
+  </section>
+  <section class="shell results" id="results">
+    <div>
+      <h2>User study results</h2>
+      <p>Ten participants each repeated three assembly tasks four times per condition. The six conditions crossed vision, speech, or both with either a fixed assistance sequence or context-based assistance-plan prediction, for 720 trials.</p>
+      <p class="result-label">Full framework with vision, speech, and plan prediction</p>
+      <dl class="metrics">
+        <div><dt>91.8%</dt><dd>Average task success</dd></div>
+        <div><dt>15.9%</dt><dd>Shorter completion time versus fixed-sequence, single-modality conditions</dd></div>
+        <div><dt>84%</dt><dd>Overall user satisfaction</dd></div>
+      </dl>
+
+    </div>
+    <figure class="car">
+      <img src="assets/final_assembly.png" alt="Toy car assembly showing the body structure and wheels." width="1264" height="783" loading="lazy">
+      <figcaption>Toy car assembly structure</figcaption>
+    </figure>
+  </section>
+  <section class="shell evidence" aria-label="Detailed study results">
+    <div class="result-grid">
+      <article>
+        <h3>Choosing the right assistance</h3>
+        <p>Vision plus speech achieved the highest assistance-plan accuracy. The two columns show how assistance-plan prediction affected each perception setting.</p>
+        <table>
+          <caption>Assistance-plan accuracy</caption>
+          <thead><tr><th scope="col">Perception</th><th scope="col">Fixed sequence</th><th scope="col">Plan prediction</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Vision</th><td>25.0%</td><td>50.8%</td></tr>
+            <tr><th scope="row">Speech</th><td>73.3%</td><td>77.5%</td></tr>
+            <tr><th scope="row">Vision + speech</th><td>75.8%</td><td><strong>93.3%</strong></td></tr>
+          </tbody>
+        </table>
+        <p>For the middle and top structures, where assembly order can vary, task success with plan prediction reached 96.25% with vision and speech, compared with 50.12% with vision alone.</p>
+      </article>
+      <article>
+        <h3>Estimating what is assembled</h3>
+        <p>State accuracy measures whether the estimated structure matches the actual build. Step validity measures whether the predicted next step is feasible from that state.</p>
+        <table>
+          <caption>Assembly perception by task</caption>
+          <thead><tr><th scope="col">Task</th><th scope="col">Part detection</th><th scope="col">State accuracy</th><th scope="col">Step validity</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Bottom</th><td>94%</td><td>96%</td><td>98%</td></tr>
+            <tr><th scope="row">Middle + top</th><td>92%</td><td>94%</td><td>97%</td></tr>
+            <tr><th scope="row">Wheels</th><td>90%</td><td>95%</td><td>98%</td></tr>
+          </tbody>
+        </table>
+        <figure class="diagram perception">
+          <a href="assets/assembly_result.png"><img src="assets/assembly_result.png" alt="Example part detections and estimated poses aligned with the target assembly model." loading="lazy"></a>
+          <figcaption>Example of detected parts aligned with the target structure.</figcaption>
+        </figure>
+      </article>
+    </div>
+    <div class="result-grid">
+      <article>
+        <h3>Tracking the right person</h3>
+        <p>In a scene with a bystander, selecting the active collaborator before estimating pose raised action-prediction accuracy from <strong>51.39% to 96.17%</strong>. The four smoothing baselines ranged from 68.11% to 71.90%.</p>
+      </article>
+      <article>
+        <h3>Adapting to a collaborator’s motion</h3>
+        <p>Updating the trajectory predictor during deployment cut pose forecast mean squared error by <strong>19.1%</strong>, from 1.2574 to 1.017. With the classifier fixed, action accuracy moved from 96.17% to 96.26%.</p>
+      </article>
+    </div>
+    <section class="figure-section" aria-labelledby="tracking-figures">
+      <h3 id="tracking-figures">Pose tracking in a two-person scene</h3>
+      <div class="result-grid">
+        <figure class="diagram">
+          <a href="assets/pose-unfiltered.webp"><img src="assets/pose-unfiltered.webp" alt="Video frames in which a bystander disrupts the pose estimate." loading="lazy"></a>
+          <figcaption>Without collaborator selection, the pose estimate can follow the bystander.</figcaption>
+        </figure>
+        <figure class="diagram">
+          <a href="assets/pose-selected.webp"><img src="assets/pose-selected.webp" alt="Video frames showing the pose estimate remaining on the active collaborator." loading="lazy"></a>
+          <figcaption>With collaborator selection, the estimate stays on the person assembling the car.</figcaption>
+        </figure>
+      </div>
+      <figure class="diagram plot">
+        <a href="assets/keypoint-deviation.webp"><img src="assets/keypoint-deviation.webp" alt="Time series showing smaller keypoint deviations with active collaborator selection than with unfiltered pose estimation or Kalman smoothing." loading="lazy"></a>
+        <figcaption>Collaborator selection reduces keypoint deviations when another person walks through the scene.</figcaption>
+      </figure>
+    </section>
+    <section class="figure-section" aria-labelledby="error-figures">
+      <h3 id="error-figures">Which action errors trigger unnecessary assistance?</h3>
+      <p>The offline comparison tested withholding assistance for low-confidence predictions and for hand trajectories outside the expected workspace region. Combining the two checks reduced false triggers during idle periods and confusion between active actions.</p>
+      <div class="result-grid">
+        <figure class="diagram">
+          <a href="assets/confusion-unrestricted.webp"><img src="assets/confusion-unrestricted.webp" alt="Confusion matrix for unrestricted action predictions." loading="lazy"></a>
+          <figcaption>Unrestricted action predictions.</figcaption>
+        </figure>
+        <figure class="diagram">
+          <a href="assets/confusion-restricted.webp"><img src="assets/confusion-restricted.webp" alt="Confusion matrix after low-confidence active-action predictions are classified as no action." loading="lazy"></a>
+          <figcaption>Predictions with the confidence restriction applied.</figcaption>
+        </figure>
+      </div>
+      <figure class="diagram plot">
+        <a href="assets/restriction-errors.webp"><img src="assets/restriction-errors.webp" alt="Comparison of action prediction errors under unrestricted, confidence, workspace, and combined settings." loading="lazy"></a>
+        <figcaption>Offline error rates by error type and restriction setting.</figcaption>
+      </figure>
+    </section>
+    <section class="figure-section" aria-labelledby="survey-figure">
+      <h3 id="survey-figure">How participants rated the collaboration</h3>
+      <p>The six survey questions covered responsiveness, misunderstandings, ease of interaction, focus on assembly, willingness to use the system for a full day, and overall satisfaction.</p>
+      <figure class="diagram survey">
+        <a href="assets/user-survey.webp"><img src="assets/user-survey.webp" alt="Six radar plots comparing user survey responses across the study conditions. Vision and speech with plan prediction received the highest overall satisfaction rating, 4.2 out of 5." loading="lazy"></a>
+        <figcaption>Top row: fixed assistance sequence. Bottom row: plan prediction. Left to right: vision, speech, and both.</figcaption>
+      </figure>
+    </section>
+    <p class="study-scope">The study evaluated one toy car assembly task with known parts and a target structure. Performance on other assembly tasks remains untested.</p>
+  </section>
+  <section class="band" id="citation">
+    <div class="shell citation">
+      <div class="citation-title"><h2>Citation</h2><button type="button" class="button copy" id="copy" hidden>Copy BibTeX</button></div>
+      <pre><code id="bibtex">@unpublished{yu2026robustifying,
+  title = {Robustifying Long-term Human-Robot Collaboration through an Intent- and Progress-Aware Framework},
+  author = {Yu, Peiqi and Zhang, Yuner and Abuduweili, Abulikemu and Dou, Jianlin and Liu, Ruixuan and Liu, Changliu},
+  year = {2026},
+  note = {Expanded manuscript}
+}</code></pre>
+      <p class="status" id="copy-status" role="status"></p>
+      <p>This work was supported by the U.S. National Science Foundation (NSF).</p>
+    </div>
+  </section>
+</main>
+</body>
+</html>
