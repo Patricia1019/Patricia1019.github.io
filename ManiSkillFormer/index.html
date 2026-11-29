@@ -1,56 +1,424 @@
 <!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="ManiSkillFormer: Demonstration-Free Compositional Manipulation via Geometric Contracts and Agentic Skill Graph. Carnegie Mellon University.">
-<meta name="theme-color" content="#ffffff"><title>ManiSkillFormer</title>
-<link rel="stylesheet" href="styles.css">
-</head>
-<body>
-<main id="top">
-<header class="paper-header">
-<h1><span class="paper-name">ManiSkillFormer:</span> Demonstration-Free Compositional Manipulation via <span class="contract-term">Geometric Contracts</span> and <span class="agentic-term">Agentic Skill Graph</span></h1>
-<div class="authors" aria-label="Authors"><span><a href="https://patricia1019.github.io/" target="_blank" rel="noreferrer">Peiqi Yu</a></span><span><a href="https://mosamdabhi.github.io/" target="_blank" rel="noreferrer">Mosam Dabhi</a></span><span><a href="https://shangtaoli.github.io/" target="_blank" rel="noreferrer">Shangtao Li</a></span><span><a href="https://icontrol.ri.cmu.edu/people/bowei.html" target="_blank" rel="noreferrer">Bowei Li</a></span><span><a href="https://www.laszlojeni.com/" target="_blank" rel="noreferrer">Laszlo Jeni</a></span><span><a href="https://icontrol.ri.cmu.edu/people/changliu.html" target="_blank" rel="noreferrer">Changliu Liu</a></span></div>
-<p class="affiliation">Carnegie Mellon University</p>
-<div class="resources" aria-label="Paper resources">
-<a href="assets/paper/maniskillformer-paper.pdf" target="_blank" rel="noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2h9l5 5v15H5V2zm9 1v5h5"/><path d="M8 17c3-2 4-5 3-7-1 3 1 6 5 7-3-1-6-1-8 1"/></svg><span>Paper</span></a>
-<a href="https://arxiv.org/abs/2609.16331" target="_blank" rel="noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 3 12 18M17 3 7 21M8 5l8 14"/></svg><span>arXiv</span></a>
-<a href="https://www.youtube.com/watch?v=wcmLg7IiEP4" target="_blank" rel="noreferrer" aria-label="Watch video on YouTube"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" stroke="none" d="M22 7s-.2-2-1-2.8C20 3.4 18.8 3.4 18.3 3.3 15.3 3 12 3 12 3s-3.3 0-6.3.3c-.5.1-1.7.1-2.7.9C2.2 5 2 7 2 7s-.3 2.3-.3 4.6v.8c0 2.3.3 4.6.3 4.6s.2 2 1 2.8c1 .8 2.3.8 2.9.9 2.1.2 6.1.3 6.1.3s3.3 0 6.3-.3c.5-.1 1.7-.1 2.7-.9.8-.8 1-2.8 1-2.8s.3-2.3.3-4.6v-.8C22.3 9.3 22 7 22 7zM10 16V8l7 4-7 4z"/></svg><span>Video</span></a>
-<button type="button" disabled aria-label="Codebase coming soon"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" stroke="none" d="M12 .5a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2.2c-3.3.7-4-1.4-4-1.4-.5-1.4-1.3-1.7-1.3-1.7-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.6 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.2c0 .3.2.7.8.6A12 12 0 0 0 12 .5z"/></svg><span>Code <small>(coming soon)</small></span></button>
-</div>
-</header>
-<section id="video" class="overview" aria-label="Overview video">
-<div class="overview-frame"><video controls playsinline preload="metadata" poster="assets/images/demo-poster.jpg"><source src="assets/video/maniskillformer-demo.mp4" type="video/mp4"><a href="assets/video/maniskillformer-demo.mp4">Download video</a></video></div>
-<p class="teaser-caption"><strong class="teaser-heading">Let agents specify <span class="teaser-perceive">what to perceive</span> and <span class="teaser-move">how to move,</span><br> so the same robot skills work on new objects!</strong></p>
-</section>
-<section id="abstract" class="text-section"><h2>Abstract</h2>
-<p>Adapting robotic manipulation to new objects and tasks often requires additional demonstrations, policy fine-tuning, or manual engineering. Reusable manipulation skills can reduce this effort, but connecting their execution requirements to scene-specific geometry remains challenging. We present <strong>ManiSkillFormer</strong>, a framework for demonstration-free and compositional manipulation that connects perception and action through explicit geometric contracts. Building on reusable skill schemas, LLM agents generate contracts specifying the geometry primitives required by each skill, together with corresponding motion templates for semantic objects and task contexts. These contracts guide a perception module to ground task-relevant 3D geometry from observations, which is then used to instantiate reusable motion templates in a skill library. We evaluate ManiSkillFormer on a dual-arm robot across demonstration-free pick-and-place with 30 instances from 8 object categories, functional manipulation including unscrewing, pouring, pressing, and folding, and three long-horizon tasks. ManiSkillFormer achieves an average success rate of 88.97% for pick-and-place, 75.00% for functional manipulation, and completion rates of 50–80% across the long-horizon tasks, outperforming the evaluated baselines and two ablated pipelines. These results demonstrate the potential of explicit geometric contracts to support skill reuse and composition across objects and tasks without per-object policy fine-tuning or additional robot demonstrations.</p>
-</section>
-<section id="method"><h2>Method</h2>
-<p>Given a language instruction, the planner retrieves a sequence of skills and their <strong class="contract-term">geometric contracts</strong> from AgenSkillGraph. <strong class="perception-term">Promptable 3D perception</strong> grounds the requested semantic primitives in calibrated multi-view observations. The grounded geometry then parameterizes <strong class="skill-term">reusable motion templates</strong> to generate Cartesian waypoints.</p>
-<figure><a class="figure-enlarge" href="assets/figures/system-overview.svg" target="_blank" rel="noreferrer" aria-label="Open full-size figure"><img src="assets/figures/system-overview.svg" alt="System overview: planner, geometric contracts, promptable 3D perception, and AgenSkillGraph." loading="lazy" width="1117" height="594"></a><figcaption><strong>System overview.</strong> Geometric contracts connect the requirements of reusable skills with scene-specific perception.<span class="figure-links"><a href="assets/figures/system-overview.svg" target="_blank" rel="noreferrer">Enlarge figure ↗</a><a href="assets/figures/system-overview.pdf" target="_blank" rel="noreferrer">Original PDF ↗</a></span></figcaption></figure>
-<h3>Agentic skill generation</h3><p>Human experts define skill structures and contract schemas. During adaptation, a contract agent and a skill agent tailor these schemas to semantic skill–object pairs and their task context. At runtime, perception grounds the requested keypoints and surface normals to instantiate the motion templates.</p>
-<figure class="method-figure"><a class="figure-enlarge" href="assets/figures/agentic-skillgraph.svg" target="_blank" rel="noreferrer" aria-label="Open full-size figure"><img src="assets/figures/agentic-skillgraph.svg" alt="Offline schema definition, contract and skill adaptation, and online grounding and execution." loading="lazy" width="1044" height="684"></a><figcaption><strong>AgenSkillGraph.</strong> Human-defined fields are shown in green and agent-generated fields in purple.<span class="figure-links"><a href="assets/figures/agentic-skillgraph.svg" target="_blank" rel="noreferrer">Enlarge figure ↗</a><a href="assets/figures/agentic-skillgraph.pdf" target="_blank" rel="noreferrer">Original PDF ↗</a></span></figcaption></figure>
-</section>
-<section id="demos"><h2>Demonstrations</h2><p class="section-intro">Real-robot experiments on the Galaxea R1-Lite. Playback speeds are indicated in the footage.</p>
-<div class="wide-demo"><figure><h3>Functional manipulation</h3><video class="demo-video" controls muted loop playsinline preload="metadata" poster="assets/images/functional-poster.jpg"><source src="assets/video/functional-skills.mp4" type="video/mp4"></video><figcaption>Pouring, unscrewing, pressing, and folding require different geometric primitives and motion sequences. Contracts specify the interaction geometry for each skill.</figcaption></figure></div>
-<div class="demo-grid"><figure><h3>Multi-object sorting</h3><video class="demo-video" controls muted loop playsinline preload="metadata" poster="assets/images/sorting-poster.jpg"><source src="assets/video/multi-object.mp4" type="video/mp4"></video><figcaption>Repeated composition of pick-and-place skills across six objects.</figcaption></figure><figure><h3>Cone stacking</h3><video class="demo-video" controls muted loop playsinline preload="metadata" poster="assets/images/stacking-poster.jpg"><source src="assets/video/cone-stacking.mp4" type="video/mp4"></video><figcaption>Stacking requires precise geometric alignment between objects.</figcaption></figure></div>
-<div class="wide-demo"><figure><h3>Long-horizon manipulation</h3><video class="demo-video" controls muted loop playsinline preload="metadata" poster="assets/images/long-poster.jpg"><source src="assets/video/long-horizon.mp4" type="video/mp4"></video><figcaption>A sequence of picking, placing, and pouring. The grasp chosen for the cup must also support the subsequent rotation.</figcaption></figure></div>
-</section>
-<section id="results"><h2>Results</h2><p>We evaluate object generalization, functional manipulation, and long-horizon composition. A1 removes explicit geometric contracts; A2 generates each atomic skill’s contract and motion template independently, without conditioning on subsequent skills.</p>
-<h3>Object generalization</h3><p>Pick-and-place across 30 instances from 8 object groups, with 17 trials per group (136 trials per method). The π<sub>0</sub> baseline is fine-tuned with 50 demonstrations per object category.</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Single-object pick-and-place success rates (%)."><table><caption>Single-object pick-and-place success rates (%).</caption><thead><tr><th scope="col">Object group</th><th scope="col">Ours</th><th scope="col">MOKA</th><th scope="col">A1</th><th scope="col">A2</th><th scope="col">π<sub>0</sub></th></tr></thead><tbody><tr><th scope="row">Bottle / Cup</th><td><strong>94.12</strong></td><td>64.71</td><td>76.47</td><td>88.24</td><td>41.18</td></tr><tr><th scope="row">Pen</th><td><strong>88.24</strong></td><td>41.18</td><td>70.59</td><td><strong>88.24</strong></td><td>35.29</td></tr><tr><th scope="row">Cables / Towels</th><td><strong>94.12</strong></td><td>29.41</td><td><strong>94.12</strong></td><td>76.47</td><td>29.41</td></tr><tr><th scope="row">Bowl</th><td><strong>100.00</strong></td><td>64.71</td><td>88.24</td><td><strong>100.00</strong></td><td>82.35</td></tr><tr><th scope="row">Toys</th><td><strong>88.24</strong></td><td>58.82</td><td>76.47</td><td><strong>88.24</strong></td><td>64.71</td></tr><tr><th scope="row">Tools</th><td>82.35</td><td>47.06</td><td><strong>94.12</strong></td><td>76.47</td><td>35.29</td></tr><tr><th scope="row">Cone</th><td><strong>94.12</strong></td><td>64.71</td><td>64.71</td><td>70.59</td><td>41.18</td></tr><tr><th scope="row">Lego structures</th><td><strong>70.59</strong></td><td>47.06</td><td>58.82</td><td>58.82</td><td>35.29</td></tr><tr><th scope="row">Average</th><td><strong>88.97</strong></td><td>52.21</td><td>77.94</td><td>80.88</td><td>45.59</td></tr></tbody></table></div>
-<figure><a class="figure-enlarge" href="assets/figures/contracts-vs-no-contract.svg" target="_blank" rel="noreferrer" aria-label="Open full-size figure"><img src="assets/figures/contracts-vs-no-contract.svg" alt="Grasp selection with and without contracts for pens, cones, Lego structures, and tools." loading="lazy" width="954" height="378"></a><figcaption><strong>Effect of geometric contracts.</strong> Explicit requests improve grasp selection for pens, cones, and Lego structures. The tool example also shows a limitation: the requested handle-center grasp can slip under the object’s weight.<span class="figure-links"><a href="assets/figures/contracts-vs-no-contract.svg" target="_blank" rel="noreferrer">Enlarge figure ↗</a><a href="assets/figures/contracts-vs-no-contract.pdf" target="_blank" rel="noreferrer">Original PDF ↗</a></span></figcaption></figure>
-<h3>Functional manipulation</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Functional manipulation success rates (%), with 17 trials per task."><table><caption>Functional manipulation success rates (%), with 17 trials per task.</caption><thead><tr><th scope="col">Task</th><th scope="col">Ours</th><th scope="col">MOKA</th><th scope="col">A1</th><th scope="col">A2</th></tr></thead><tbody><tr><th scope="row">Unscrew button</th><td><strong>76.47</strong></td><td>23.53</td><td>58.82</td><td>52.94</td></tr><tr><th scope="row">Pour</th><td><strong>82.35</strong></td><td>47.06</td><td>70.59</td><td>58.82</td></tr><tr><th scope="row">Fold cloth edge to center</th><td><strong>64.71</strong></td><td>58.82</td><td>35.29</td><td>52.94</td></tr><tr><th scope="row">Press button</th><td><strong>76.47</strong></td><td><strong>76.47</strong></td><td>70.59</td><td><strong>76.47</strong></td></tr></tbody></table></div>
-<figure class="comparison-figure"><a class="figure-enlarge" href="assets/figures/joint-generation.svg" target="_blank" rel="noreferrer" aria-label="Open full-size figure"><img src="assets/figures/joint-generation.svg" alt="Independent generation versus joint generation for pouring and folding." loading="lazy" width="558" height="433"></a><figcaption><strong>Dependencies between skills.</strong> Joint generation conditions the grasp on the subsequent pouring or folding motion.<span class="figure-links"><a href="assets/figures/joint-generation.svg" target="_blank" rel="noreferrer">Enlarge figure ↗</a><a href="assets/figures/joint-generation.pdf" target="_blank" rel="noreferrer">Original PDF ↗</a></span></figcaption></figure>
-<h3>Long-horizon composition</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Complete-sequence successes out of 10 trials."><table><caption>Complete-sequence successes out of 10 trials.</caption><thead><tr><th scope="col">Task</th><th scope="col">Ours</th><th scope="col">MOKA</th><th scope="col">A1</th><th scope="col">A2</th></tr></thead><tbody><tr><th scope="row">Pick and place 6 objects</th><td><strong>6/10</strong></td><td>2/10</td><td>4/10</td><td><strong>6/10</strong></td></tr><tr><th scope="row">Stack cones</th><td><strong>8/10</strong></td><td>3/10</td><td>5/10</td><td><strong>8/10</strong></td></tr><tr><th scope="row">Task C (11 steps)</th><td><strong>5/10</strong></td><td>1/10</td><td>2/10</td><td>1/10</td></tr></tbody></table></div>
-<p>In Task C, the robot places yellow and blue Lego pieces into a cup, places a red Lego piece into a bowl, pours the cup into a box, and places the bowl into the box. Completion requires maintaining compatible intermediate states throughout the sequence.</p>
-</section>
-<section id="citation" class="text-section"><h2>BibTeX</h2>
-<div class="citation-box"><button id="copy-citation" type="button">Copy</button>
-<pre id="bibtex">@misc{yu2026maniskillformerdemonstrationfreecompositionalmanipulation,
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="ManiSkillFormer: Demonstration-Free Compositional Manipulation via Geometric Contracts and Agentic Skill Graph. Carnegie Mellon University."
+    />
+    <meta name="theme-color" content="#ffffff" />
+    <title>ManiSkillFormer</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main id="top">
+      <header class="paper-header">
+        <h1>
+          <span class="paper-name">ManiSkillFormer:</span> Demonstration-Free Compositional Manipulation via
+          <span class="contract-term">Geometric Contracts</span> and <span class="agentic-term">Agentic Skill Graph</span>
+        </h1>
+        <div class="authors" aria-label="Authors">
+          <span><a href="https://patricia1019.github.io/" target="_blank" rel="noreferrer">Peiqi Yu</a></span
+          ><span><a href="https://mosamdabhi.github.io/" target="_blank" rel="noreferrer">Mosam Dabhi</a></span
+          ><span><a href="https://shangtaoli.github.io/" target="_blank" rel="noreferrer">Shangtao Li</a></span
+          ><span><a href="https://icontrol.ri.cmu.edu/people/bowei.html" target="_blank" rel="noreferrer">Bowei Li</a></span
+          ><span><a href="https://www.laszlojeni.com/" target="_blank" rel="noreferrer">Laszlo Jeni</a></span
+          ><span><a href="https://icontrol.ri.cmu.edu/people/changliu.html" target="_blank" rel="noreferrer">Changliu Liu</a></span>
+        </div>
+        <p class="affiliation">Carnegie Mellon University</p>
+        <div class="resources" aria-label="Paper resources">
+          <a href="assets/paper/maniskillformer-paper.pdf" target="_blank" rel="noreferrer"
+            ><svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M5 2h9l5 5v15H5V2zm9 1v5h5" />
+              <path d="M8 17c3-2 4-5 3-7-1 3 1 6 5 7-3-1-6-1-8 1" /></svg
+            ><span>Paper</span></a
+          >
+          <a href="https://arxiv.org/abs/2609.16331" target="_blank" rel="noreferrer"
+            ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 3 12 18M17 3 7 21M8 5l8 14" /></svg><span>arXiv</span></a
+          >
+          <a href="https://www.youtube.com/watch?v=wcmLg7IiEP4" target="_blank" rel="noreferrer" aria-label="Watch video on YouTube"
+            ><svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                fill="currentColor"
+                stroke="none"
+                d="M22 7s-.2-2-1-2.8C20 3.4 18.8 3.4 18.3 3.3 15.3 3 12 3 12 3s-3.3 0-6.3.3c-.5.1-1.7.1-2.7.9C2.2 5 2 7 2 7s-.3 2.3-.3 4.6v.8c0 2.3.3 4.6.3 4.6s.2 2 1 2.8c1 .8 2.3.8 2.9.9 2.1.2 6.1.3 6.1.3s3.3 0 6.3-.3c.5-.1 1.7-.1 2.7-.9.8-.8 1-2.8 1-2.8s.3-2.3.3-4.6v-.8C22.3 9.3 22 7 22 7zM10 16V8l7 4-7 4z"
+              /></svg
+            ><span>Video</span></a
+          >
+          <button type="button" disabled aria-label="Codebase coming soon">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                fill="currentColor"
+                stroke="none"
+                d="M12 .5a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2.2c-3.3.7-4-1.4-4-1.4-.5-1.4-1.3-1.7-1.3-1.7-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.6 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.2c0 .3.2.7.8.6A12 12 0 0 0 12 .5z"
+              /></svg
+            ><span>Code <small>(coming soon)</small></span>
+          </button>
+        </div>
+      </header>
+      <section id="video" class="overview" aria-label="Overview video">
+        <div class="overview-frame">
+          <video controls playsinline preload="metadata" poster="assets/images/demo-poster.jpg">
+            <source src="assets/video/maniskillformer-demo.mp4" type="video/mp4" />
+            <a href="assets/video/maniskillformer-demo.mp4">Download video</a>
+          </video>
+        </div>
+        <p class="teaser-caption">
+          <strong class="teaser-heading"
+            >Let agents specify <span class="teaser-perceive">what to perceive</span> and <span class="teaser-move">how to move,</span><br />
+            so the same robot skills work on new objects!</strong
+          >
+        </p>
+      </section>
+      <section id="abstract" class="text-section">
+        <h2>Abstract</h2>
+        <p>
+          Adapting robotic manipulation to new objects and tasks often requires additional demonstrations, policy fine-tuning, or manual engineering.
+          Reusable manipulation skills can reduce this effort, but connecting their execution requirements to scene-specific geometry remains
+          challenging. We present <strong>ManiSkillFormer</strong>, a framework for demonstration-free and compositional manipulation that connects
+          perception and action through explicit geometric contracts. Building on reusable skill schemas, LLM agents generate contracts specifying the
+          geometry primitives required by each skill, together with corresponding motion templates for semantic objects and task contexts. These
+          contracts guide a perception module to ground task-relevant 3D geometry from observations, which is then used to instantiate reusable motion
+          templates in a skill library. We evaluate ManiSkillFormer on a dual-arm robot across demonstration-free pick-and-place with 30 instances
+          from 8 object categories, functional manipulation including unscrewing, pouring, pressing, and folding, and three long-horizon tasks.
+          ManiSkillFormer achieves an average success rate of 88.97% for pick-and-place, 75.00% for functional manipulation, and completion rates of
+          50–80% across the long-horizon tasks, outperforming the evaluated baselines and two ablated pipelines. These results demonstrate the
+          potential of explicit geometric contracts to support skill reuse and composition across objects and tasks without per-object policy
+          fine-tuning or additional robot demonstrations.
+        </p>
+      </section>
+      <section id="method">
+        <h2>Method</h2>
+        <p>
+          Given a language instruction, the planner retrieves a sequence of skills and their
+          <strong class="contract-term">geometric contracts</strong> from AgenSkillGraph.
+          <strong class="perception-term">Promptable 3D perception</strong> grounds the requested semantic primitives in calibrated multi-view
+          observations. The grounded geometry then parameterizes <strong class="skill-term">reusable motion templates</strong> to generate Cartesian
+          waypoints.
+        </p>
+        <figure>
+          <a class="figure-enlarge" href="assets/figures/system-overview.svg" target="_blank" rel="noreferrer" aria-label="Open full-size figure"
+            ><img
+              src="assets/figures/system-overview.svg"
+              alt="System overview: planner, geometric contracts, promptable 3D perception, and AgenSkillGraph."
+              loading="lazy"
+              width="1117"
+              height="594"
+          /></a>
+          <figcaption>
+            <strong>System overview.</strong> Geometric contracts connect the requirements of reusable skills with scene-specific perception.<span
+              class="figure-links"
+              ><a href="assets/figures/system-overview.svg" target="_blank" rel="noreferrer">Enlarge figure ↗</a
+              ><a href="assets/figures/system-overview.pdf" target="_blank" rel="noreferrer">Original PDF ↗</a></span
+            >
+          </figcaption>
+        </figure>
+        <h3>Agentic skill generation</h3>
+        <p>
+          Human experts define skill structures and contract schemas. During adaptation, a contract agent and a skill agent tailor these schemas to
+          semantic skill–object pairs and their task context. At runtime, perception grounds the requested keypoints and surface normals to
+          instantiate the motion templates.
+        </p>
+        <figure class="method-figure">
+          <a class="figure-enlarge" href="assets/figures/agentic-skillgraph.svg" target="_blank" rel="noreferrer" aria-label="Open full-size figure"
+            ><img
+              src="assets/figures/agentic-skillgraph.svg"
+              alt="Offline schema definition, contract and skill adaptation, and online grounding and execution."
+              loading="lazy"
+              width="1044"
+              height="684"
+          /></a>
+          <figcaption>
+            <strong>AgenSkillGraph.</strong> Human-defined fields are shown in green and agent-generated fields in purple.<span class="figure-links"
+              ><a href="assets/figures/agentic-skillgraph.svg" target="_blank" rel="noreferrer">Enlarge figure ↗</a
+              ><a href="assets/figures/agentic-skillgraph.pdf" target="_blank" rel="noreferrer">Original PDF ↗</a></span
+            >
+          </figcaption>
+        </figure>
+      </section>
+      <section id="demos">
+        <h2>Demonstrations</h2>
+        <p class="section-intro">Real-robot experiments on the Galaxea R1-Lite. Playback speeds are indicated in the footage.</p>
+        <div class="wide-demo">
+          <figure>
+            <h3>Functional manipulation</h3>
+            <video class="demo-video" controls muted loop playsinline preload="metadata" poster="assets/images/functional-poster.jpg">
+              <source src="assets/video/functional-skills.mp4" type="video/mp4" />
+            </video>
+            <figcaption>
+              Pouring, unscrewing, pressing, and folding require different geometric primitives and motion sequences. Contracts specify the
+              interaction geometry for each skill.
+            </figcaption>
+          </figure>
+        </div>
+        <div class="demo-grid">
+          <figure>
+            <h3>Multi-object sorting</h3>
+            <video class="demo-video" controls muted loop playsinline preload="metadata" poster="assets/images/sorting-poster.jpg">
+              <source src="assets/video/multi-object.mp4" type="video/mp4" />
+            </video>
+            <figcaption>Repeated composition of pick-and-place skills across six objects.</figcaption>
+          </figure>
+          <figure>
+            <h3>Cone stacking</h3>
+            <video class="demo-video" controls muted loop playsinline preload="metadata" poster="assets/images/stacking-poster.jpg">
+              <source src="assets/video/cone-stacking.mp4" type="video/mp4" />
+            </video>
+            <figcaption>Stacking requires precise geometric alignment between objects.</figcaption>
+          </figure>
+        </div>
+        <div class="wide-demo">
+          <figure>
+            <h3>Long-horizon manipulation</h3>
+            <video class="demo-video" controls muted loop playsinline preload="metadata" poster="assets/images/long-poster.jpg">
+              <source src="assets/video/long-horizon.mp4" type="video/mp4" />
+            </video>
+            <figcaption>
+              A sequence of picking, placing, and pouring. The grasp chosen for the cup must also support the subsequent rotation.
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+      <section id="results">
+        <h2>Results</h2>
+        <p>
+          We evaluate object generalization, functional manipulation, and long-horizon composition. A1 removes explicit geometric contracts; A2
+          generates each atomic skill’s contract and motion template independently, without conditioning on subsequent skills.
+        </p>
+        <h3>Object generalization</h3>
+        <p>
+          Pick-and-place across 30 instances from 8 object groups, with 17 trials per group (136 trials per method). The π<sub>0</sub> baseline is
+          fine-tuned with 50 demonstrations per object category.
+        </p>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Single-object pick-and-place success rates (%).">
+          <table>
+            <caption>
+              Single-object pick-and-place success rates (%).
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Object group</th>
+                <th scope="col">Ours</th>
+                <th scope="col">MOKA</th>
+                <th scope="col">A1</th>
+                <th scope="col">A2</th>
+                <th scope="col">π<sub>0</sub></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Bottle / Cup</th>
+                <td><strong>94.12</strong></td>
+                <td>64.71</td>
+                <td>76.47</td>
+                <td>88.24</td>
+                <td>41.18</td>
+              </tr>
+              <tr>
+                <th scope="row">Pen</th>
+                <td><strong>88.24</strong></td>
+                <td>41.18</td>
+                <td>70.59</td>
+                <td><strong>88.24</strong></td>
+                <td>35.29</td>
+              </tr>
+              <tr>
+                <th scope="row">Cables / Towels</th>
+                <td><strong>94.12</strong></td>
+                <td>29.41</td>
+                <td><strong>94.12</strong></td>
+                <td>76.47</td>
+                <td>29.41</td>
+              </tr>
+              <tr>
+                <th scope="row">Bowl</th>
+                <td><strong>100.00</strong></td>
+                <td>64.71</td>
+                <td>88.24</td>
+                <td><strong>100.00</strong></td>
+                <td>82.35</td>
+              </tr>
+              <tr>
+                <th scope="row">Toys</th>
+                <td><strong>88.24</strong></td>
+                <td>58.82</td>
+                <td>76.47</td>
+                <td><strong>88.24</strong></td>
+                <td>64.71</td>
+              </tr>
+              <tr>
+                <th scope="row">Tools</th>
+                <td>82.35</td>
+                <td>47.06</td>
+                <td><strong>94.12</strong></td>
+                <td>76.47</td>
+                <td>35.29</td>
+              </tr>
+              <tr>
+                <th scope="row">Cone</th>
+                <td><strong>94.12</strong></td>
+                <td>64.71</td>
+                <td>64.71</td>
+                <td>70.59</td>
+                <td>41.18</td>
+              </tr>
+              <tr>
+                <th scope="row">Lego structures</th>
+                <td><strong>70.59</strong></td>
+                <td>47.06</td>
+                <td>58.82</td>
+                <td>58.82</td>
+                <td>35.29</td>
+              </tr>
+              <tr>
+                <th scope="row">Average</th>
+                <td><strong>88.97</strong></td>
+                <td>52.21</td>
+                <td>77.94</td>
+                <td>80.88</td>
+                <td>45.59</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <figure>
+          <a
+            class="figure-enlarge"
+            href="assets/figures/contracts-vs-no-contract.svg"
+            target="_blank"
+            rel="noreferrer"
+            aria-label="Open full-size figure"
+            ><img
+              src="assets/figures/contracts-vs-no-contract.svg"
+              alt="Grasp selection with and without contracts for pens, cones, Lego structures, and tools."
+              loading="lazy"
+              width="954"
+              height="378"
+          /></a>
+          <figcaption>
+            <strong>Effect of geometric contracts.</strong> Explicit requests improve grasp selection for pens, cones, and Lego structures. The tool
+            example also shows a limitation: the requested handle-center grasp can slip under the object’s weight.<span class="figure-links"
+              ><a href="assets/figures/contracts-vs-no-contract.svg" target="_blank" rel="noreferrer">Enlarge figure ↗</a
+              ><a href="assets/figures/contracts-vs-no-contract.pdf" target="_blank" rel="noreferrer">Original PDF ↗</a></span
+            >
+          </figcaption>
+        </figure>
+        <h3>Functional manipulation</h3>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Functional manipulation success rates (%), with 17 trials per task.">
+          <table>
+            <caption>
+              Functional manipulation success rates (%), with 17 trials per task.
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Task</th>
+                <th scope="col">Ours</th>
+                <th scope="col">MOKA</th>
+                <th scope="col">A1</th>
+                <th scope="col">A2</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Unscrew button</th>
+                <td><strong>76.47</strong></td>
+                <td>23.53</td>
+                <td>58.82</td>
+                <td>52.94</td>
+              </tr>
+              <tr>
+                <th scope="row">Pour</th>
+                <td><strong>82.35</strong></td>
+                <td>47.06</td>
+                <td>70.59</td>
+                <td>58.82</td>
+              </tr>
+              <tr>
+                <th scope="row">Fold cloth edge to center</th>
+                <td><strong>64.71</strong></td>
+                <td>58.82</td>
+                <td>35.29</td>
+                <td>52.94</td>
+              </tr>
+              <tr>
+                <th scope="row">Press button</th>
+                <td><strong>76.47</strong></td>
+                <td><strong>76.47</strong></td>
+                <td>70.59</td>
+                <td><strong>76.47</strong></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <figure class="comparison-figure">
+          <a class="figure-enlarge" href="assets/figures/joint-generation.svg" target="_blank" rel="noreferrer" aria-label="Open full-size figure"
+            ><img
+              src="assets/figures/joint-generation.svg"
+              alt="Independent generation versus joint generation for pouring and folding."
+              loading="lazy"
+              width="558"
+              height="433"
+          /></a>
+          <figcaption>
+            <strong>Dependencies between skills.</strong> Joint generation conditions the grasp on the subsequent pouring or folding motion.<span
+              class="figure-links"
+              ><a href="assets/figures/joint-generation.svg" target="_blank" rel="noreferrer">Enlarge figure ↗</a
+              ><a href="assets/figures/joint-generation.pdf" target="_blank" rel="noreferrer">Original PDF ↗</a></span
+            >
+          </figcaption>
+        </figure>
+        <h3>Long-horizon composition</h3>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Complete-sequence successes out of 10 trials.">
+          <table>
+            <caption>
+              Complete-sequence successes out of 10 trials.
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Task</th>
+                <th scope="col">Ours</th>
+                <th scope="col">MOKA</th>
+                <th scope="col">A1</th>
+                <th scope="col">A2</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Pick and place 6 objects</th>
+                <td><strong>6/10</strong></td>
+                <td>2/10</td>
+                <td>4/10</td>
+                <td><strong>6/10</strong></td>
+              </tr>
+              <tr>
+                <th scope="row">Stack cones</th>
+                <td><strong>8/10</strong></td>
+                <td>3/10</td>
+                <td>5/10</td>
+                <td><strong>8/10</strong></td>
+              </tr>
+              <tr>
+                <th scope="row">Task C (11 steps)</th>
+                <td><strong>5/10</strong></td>
+                <td>1/10</td>
+                <td>2/10</td>
+                <td>1/10</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          In Task C, the robot places yellow and blue Lego pieces into a cup, places a red Lego piece into a bowl, pours the cup into a box, and
+          places the bowl into the box. Completion requires maintaining compatible intermediate states throughout the sequence.
+        </p>
+      </section>
+      <section id="citation" class="text-section">
+        <h2>BibTeX</h2>
+        <div class="citation-box">
+          <button id="copy-citation" type="button">Copy</button>
+          <pre id="bibtex">
+@misc{yu2026maniskillformerdemonstrationfreecompositionalmanipulation,
   title = {ManiSkillFormer: Demonstration-Free Compositional
            Manipulation via Task-Conditioned Geometric Contracts},
   author = {Peiqi Yu and Mosam Dabhi and Shangtao Li and
@@ -60,7 +428,18 @@
   archivePrefix = {arXiv},
   primaryClass = {cs.RO},
   url = {https://arxiv.org/abs/2609.16331},
-}</pre></div><p id="copy-status" class="copy-status" role="status"></p></section>
-</main><footer><p>Website layout follows <a href="https://moka-manipulation.github.io/" target="_blank" rel="noreferrer">MOKA</a> and the <a href="https://github.com/nerfies/nerfies.github.io" target="_blank" rel="noreferrer">Nerfies template</a>.</p></footer>
-<script src="script.js"></script>
-</body></html>
+}</pre
+          >
+        </div>
+        <p id="copy-status" class="copy-status" role="status"></p>
+      </section>
+    </main>
+    <footer>
+      <p>
+        Website layout follows <a href="https://moka-manipulation.github.io/" target="_blank" rel="noreferrer">MOKA</a> and the
+        <a href="https://github.com/nerfies/nerfies.github.io" target="_blank" rel="noreferrer">Nerfies template</a>.
+      </p>
+    </footer>
+    <script src="script.js"></script>
+  </body>
+</html>
