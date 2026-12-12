@@ -31,6 +31,9 @@ ninja.data = [{
           section: "News",},{id: "news-excited-to-share-that-i-earned-my-master-s-degree-in-electrical-and-computer-engineering-from-carnegie-mellon-university",
           title: 'Excited to share that I earned my master’s degree in Electrical and Computer...',
           description: "",
+          section: "News",},{id: "news-excited-to-chair-the-human-robot-interaction-hri-session-at-cphs-2026",
+          title: 'Excited to chair the Human-Robot Interaction (HRI) session at CPHS 2026!',
+          description: "",
           section: "News",},{
         id: 'social-cv',
         title: 'CV',
