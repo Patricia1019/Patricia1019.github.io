@@ -5,4 +5,4 @@ inline: true
 related_posts: false
 ---
 
-Excited to chair the Human-Robot Interaction (HRI) session at CPHS 2026!
+Excited to chair the Human-Robot Interaction (HRI) session at CPHS 2026! Also happy to share our [HRC](https://patricia1019.github.io/HRC2026/) paper there.
