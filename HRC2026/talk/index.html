@@ -1,0 +1,1987 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Robustifying Long-Term Human-Robot Collaboration | CPHS 2026</title>
+
+  <!-- Local Reveal.js Core & Theme (works offline via file://) -->
+  <link rel="stylesheet" href="slides_assets/revealjs/reset.css" />
+  <link rel="stylesheet" href="slides_assets/revealjs/reveal.css" />
+  <link rel="stylesheet" href="slides_assets/revealjs/theme/simple.css" id="theme" />
+
+  <style>
+    :root {
+      --r-main-font-size: 16px !important;
+      --navy: #0f2334;
+      --cmu-red: #900020;
+      --cmu-gray: #4d4d4d;
+      --cmu-gold: #ffad00;
+      --teal: #0b6e68;
+      --teal-l: #e6f5f3;
+      --blue: #1d4ed8;
+      --blue-l: #eff6ff;
+      --amber: #b45309;
+      --amber-l: #fef9e7;
+      --violet: #6d28d9;
+      --violet-l: #f5f3ff;
+      --coral: #c2410c;
+      --coral-l: #fff7ed;
+      --red: #b91c1c;
+      --border: #cbd5e1;
+      --muted: #64748b;
+    }
+
+    /* Reveal.js Clean White Academic Theme Overrides */
+    html, body {
+      background: #ffffff !important;
+      color: #111111;
+      font-family: Arial, "Liberation Sans", sans-serif;
+      font-size: 16px !important;
+    }
+    .reveal {
+      background: #ffffff !important;
+      font-family: Arial, "Liberation Sans", sans-serif !important;
+      font-size: 16px !important;
+      color: #111111;
+    }
+    .reveal .slides {
+      text-align: left;
+      font-size: 16px !important;
+    }
+    .reveal .slides section {
+      height: 720px;
+      width: 1280px;
+      padding: 0 !important;
+      box-sizing: border-box;
+      text-align: left;
+      background: #ffffff;
+      font-size: 16px !important;
+      overflow: hidden;
+    }
+    .slide-inner {
+      width: 1280px;
+      height: 720px;
+      padding: 26px 48px 66px;
+      box-sizing: border-box;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      background: #ffffff;
+      overflow: hidden;
+    }
+    .slide-inner.title-tpl {
+      padding: 58px 54px 128px;
+    }
+    .reveal section img, .reveal section video {
+      margin: 0 !important;
+      border: none;
+      box-shadow: none !important;
+      max-width: 100%;
+      max-height: 100%;
+    }
+    .reveal .slide-number {
+      font-family: "Times New Roman", Georgia, serif;
+      font-size: 17px;
+      font-weight: 600;
+      color: #64748b;
+      background: transparent;
+      right: 16px;
+      top: 10px;
+      bottom: auto !important;
+    }
+    .reveal .progress {
+      height: 3px;
+      color: var(--cmu-red);
+    }
+    .reveal .controls {
+      bottom: 62px;
+      right: 16px;
+      transform: scale(0.68);
+      opacity: 0.35;
+      transition: opacity 0.2s;
+    }
+    .reveal .controls:hover { opacity: 0.95; }
+
+    /* Extracted CMU RI & ICL Template Bars & Footer */
+    .top-accent {
+      position: absolute; top: 0; left: 0; right: 0; height: 3px;
+      background: var(--cmu-red);
+    }
+    .tpl-bar-top {
+      position: absolute; top: 0; left: 0; right: 0; z-index: 5; pointer-events: none;
+    }
+    .tpl-bar-bot {
+      position: absolute; bottom: 0; left: 0; right: 0; z-index: 5; pointer-events: none;
+    }
+    .cmu-footer {
+      position: absolute; left: 0; right: 0; bottom: 0; height: 58px;
+      pointer-events: none; z-index: 5;
+    }
+    .cmu-footer img.ri-wordmark {
+      position: absolute; left: 14px; bottom: 6px; height: 34px; width: auto;
+    }
+    .cmu-footer img.icl-badge {
+      position: absolute; right: 14px; bottom: 4px; height: 52px; width: auto;
+    }
+    .cmu-footer .bar-crimson {
+      position: absolute; left: 14px; right: 92px; bottom: 44px; height: 3.5px; background: var(--cmu-red);
+    }
+    .cmu-footer .bar-gray {
+      position: absolute; left: 288px; right: 86px; bottom: 37px; height: 3.5px; background: var(--cmu-gray);
+    }
+    .cmu-footer .bar-gold {
+      position: absolute; left: 365px; right: 78px; bottom: 30px; height: 3.5px; background: var(--cmu-gold);
+    }
+
+    .s-head {
+      border-bottom: 1.5px solid #e2e8f0;
+      padding-bottom: 6px; margin-bottom: 8px;
+      max-width: 830px;
+      flex-shrink: 0;
+    }
+    .s-head.full { max-width: 100%; padding-right: 48px; }
+    .s-kicker {
+      font-size: 12px; font-weight: 700; letter-spacing: 0.4px;
+      text-transform: none; color: var(--cmu-red); margin-bottom: 2px;
+    }
+    .s-title {
+      font-family: "Times New Roman", Georgia, serif !important;
+      font-size: 30px !important; font-weight: 400 !important; color: #000000 !important;
+      line-height: 1.14 !important; margin: 0 !important; text-transform: none !important;
+    }
+
+    /* Pipeline Callback Banner */
+    .cb-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid var(--teal);
+      border-radius: 5px; padding: 5px 12px; margin-bottom: 12px;
+      font-size: 13.5px; color: #334155;
+    }
+    .cb-steps { display: flex; gap: 6px; align-items: center; flex-shrink: 0; }
+    .cb-pill {
+      padding: 2px 8px; border-radius: 4px; font-size: 12px; font-weight: 700;
+      background: #e2e8f0; color: #475569; cursor: pointer;
+    }
+    .cb-pill.on { background: var(--amber); color: #ffffff; }
+
+    /* Academic Bullets */
+    ul.acad { list-style: none !important; margin: 0 !important; padding: 0 !important; display: flex; flex-direction: column; gap: 10px; }
+    ul.acad > li {
+      font-family: "Times New Roman", Georgia, serif;
+      font-size: 20.5px; line-height: 1.3; color: #111111;
+      padding-left: 24px; position: relative; list-style: none !important;
+    }
+    ul.acad > li::before {
+      content: "●"; position: absolute; left: 2px; top: 4px;
+      font-size: 11px; color: var(--cmu-red);
+    }
+    ul.acad ul { list-style: none !important; margin: 4px 0 0 0 !important; padding: 0 !important; display: flex; flex-direction: column; gap: 3px; }
+    ul.acad ul li {
+      font-family: "Times New Roman", Georgia, serif;
+      font-size: 17px; line-height: 1.26; color: #334155;
+      padding-left: 22px; position: relative; list-style: none !important;
+    }
+    ul.acad ul li::before {
+      content: "○"; position: absolute; left: 2px; top: 2px;
+      font-size: 12px; color: #475569;
+    }
+
+    /* Grid & Card Helpers */
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; flex: 1; min-height: 0; align-items: center; }
+    .col-wide-l { display: grid; grid-template-columns: 1.18fr 0.82fr; gap: 28px; flex: 1; min-height: 0; align-items: center; }
+    .col-wide-r { display: grid; grid-template-columns: 0.82fr 1.18fr; gap: 28px; flex: 1; min-height: 0; align-items: center; }
+    .center-col { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 14px; }
+
+    .card-soft {
+      background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px;
+      padding: 14px 18px;
+    }
+    .media-wrap {
+      flex: 1; min-height: 0; width: 100%;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+    }
+    .media-wrap img, .media-wrap video { max-width: 100%; max-height: 100%; object-fit: contain; }
+    .cap { font-family: Arial, sans-serif; font-size: 14.5px; color: #475569; text-align: center; }
+
+    .eq-row {
+      display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 20px; align-items: center;
+      background: #f8fafc; border-left: 4px solid var(--blue); padding: 12px 18px; border-radius: 0 6px 6px 0;
+    }
+    .eq-math { font-family: "Times New Roman", Georgia, serif; font-size: 22px; color: #000; }
+
+    table.acad { width: 100%; border-collapse: collapse; font-size: 16px; margin: 0; }
+    table.acad th { border-top: 2px solid #000; border-bottom: 1.5px solid #000; padding: 7px 10px; text-align: center; }
+    table.acad td { padding: 7px 10px; text-align: center; border-bottom: 1px solid #cbd5e1; }
+    table.acad tr.last td { border-bottom: 2px solid #000; }
+    table.acad tr.hi td { background: #eef6ff; font-weight: 700; }
+
+    /* Top-right Overall Pipeline Callback Locator (Flex Row -> Zero Overlap!) */
+    .head-with-map {
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 16px;
+      border-bottom: 1.5px solid #e2e8f0; padding-bottom: 6px; margin-bottom: 8px;
+      flex-shrink: 0;
+    }
+    .head-with-map .s-head {
+      border-bottom: none; padding-bottom: 0; margin-bottom: 0;
+      max-width: none; flex: 1;
+    }
+    .mini-map {
+      position: static; width: 248px; flex-shrink: 0; margin-right: 52px;
+      cursor: pointer; border: 1px solid #cbd5e1; background: #ffffff;
+      padding: 3px 6px; border-radius: 6px;
+      box-shadow: 0 2px 6px rgba(15, 35, 52, 0.06);
+    }
+    .mini-map:hover { border-color: var(--teal); box-shadow: 0 3px 10px rgba(0,0,0,0.14); }
+    .fig-note {
+      background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid var(--cmu-red);
+      border-radius: 5px; padding: 7px 12px; font-size: 13.5px; color: #334155; line-height: 1.32;
+      width: 100%; box-sizing: border-box;
+    }
+    .sum-card {
+      background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid var(--teal);
+      border-radius: 7px; padding: 12px 16px; display: flex; flex-direction: column; gap: 8px;
+    }
+    .sum-title {
+      font-family: Arial, sans-serif; font-size: 14.5px; font-weight: 700; color: var(--teal);
+    }
+    .sum-body {
+      font-family: "Times New Roman", Georgia, serif; font-size: 18px; line-height: 1.32; color: #111111;
+    }
+    ul.sum-list { list-style: none !important; margin: 0 !important; padding: 0 !important; display: flex; flex-direction: column; gap: 7px; }
+    ul.sum-list li {
+      font-family: "Times New Roman", Georgia, serif; font-size: 18px; line-height: 1.28; color: #111111;
+      padding-left: 18px; position: relative; list-style: none !important;
+    }
+    ul.sum-list li::before {
+      content: "▸"; position: absolute; left: 0; top: 0; color: var(--teal); font-weight: 700;
+    }
+    .q-row {
+      background: #f8fafc; border: 1px solid #e2e8f0; border-left: 3.5px solid var(--cmu-red);
+      border-radius: 5px; padding: 6px 10px; font-size: 13.5px; line-height: 1.28; color: #1e293b;
+      display: flex; justify-content: space-between; align-items: baseline; gap: 8px;
+    }
+
+    .q-btn {
+      background: #f1f5f9; border: 1px solid #cbd5e1; color: #1e293b;
+      padding: 3px 9px; font-size: 12px; border-radius: 4px; cursor: pointer;
+    }
+    .q-btn:hover { background: var(--navy); color: #fff; }
+    .q-btn.active-edit { background: #dc2626; color: #fff; border-color: #dc2626; }
+
+    /* Reveal Fragment Pipeline Styling */
+    .p-node { cursor: pointer; }
+    .p-node:hover rect.box-b { stroke: #dc2626; stroke-width: 3; }
+    .reveal .slides section svg .fragment {
+      opacity: 0.14 !important;
+      visibility: visible !important;
+      transition: opacity 0.38s ease, filter 0.38s ease;
+    }
+    .reveal .slides section svg .fragment.visible {
+      opacity: 1 !important;
+    }
+    .reveal .slides section svg .fragment.current-fragment {
+      filter: drop-shadow(0 0 8px rgba(29,78,216,0.28));
+    }
+
+    /* Animations */
+    @keyframes flowDash { to { stroke-dashoffset: -28; } }
+    .flow { stroke-dasharray: 7 7; animation: flowDash 1.2s linear infinite; }
+    .flow-slow { stroke-dasharray: 7 7; animation: flowDash 2.1s linear infinite; }
+    @keyframes pulseGlow { 0%,100%{transform:scale(1);} 50%{transform:scale(1.07);} }
+    .pulse { transform-box: fill-box; transform-origin: center; animation: pulseGlow 2s ease-in-out infinite; }
+    .bar-grow { transform-box: fill-box; transform-origin: bottom; transform: scaleY(0); transition: transform 0.7s ease-out; }
+    .reveal .slides section.present .bar-grow { transform: scaleY(1); }
+
+    .sim-btn {
+      border: 1px solid #94a3b8; background: #ffffff; color: #111111;
+      padding: 8px 12px; font-size: 14px; cursor: pointer; text-align: left;
+      display: flex; justify-content: space-between; border-radius: 4px;
+    }
+    .sim-btn:hover { background: var(--blue-l); border-color: var(--blue); }
+    .sim-btn.sel { background: var(--navy); color: #fff; border-color: var(--navy); }
+
+
+    /* MathML formulas (stacked sub/superscripts, matches LaTeX) */
+    .reveal math { font-family: "Latin Modern Math", "STIX Two Math", "Cambria Math", "Times New Roman", serif; }
+    .eq-mml { font-size: 23px; margin: 2px 0 0; color: #000; }
+    .prio-stack { display: flex; flex-direction: column; align-items: stretch; gap: 4px; }
+    .prio { border: 2px solid; border-radius: 7px; padding: 12px 16px; text-align: center; }
+    .prio-h { font-family: Arial, sans-serif; font-size: 19px; font-weight: 700; }
+    .prio-h math { font-size: 21px; font-weight: 400; }
+    .prio-b { font-size: 15.5px; color: #1e293b; margin-top: 4px; }
+    .prio-arrow { text-align: center; font-size: 20px; color: #333; line-height: 1; }
+
+    /* Big-number result summaries */
+    .res-card { background: #f8fafc; border: 1px solid #cbd5e1; border-left: 5px solid var(--teal); border-radius: 8px; padding: 18px 22px; display: flex; flex-direction: column; gap: 6px; }
+    .res-num { font-family: "Times New Roman", Georgia, serif; font-size: 64px; font-weight: 700; color: var(--teal); line-height: 1; }
+    .res-lbl { font-size: 17px; color: #334155; margin-bottom: 10px; }
+    ul.res-list { list-style: none !important; margin: 0 !important; padding: 10px 0 0 !important; border-top: 1px solid #cbd5e1; display: flex; flex-direction: column; gap: 10px; }
+    ul.res-list li { font-family: "Times New Roman", Georgia, serif; font-size: 21px; line-height: 1.25; color: #111; padding-left: 20px; position: relative; list-style: none !important; }
+    ul.res-list li::before { content: "▸"; position: absolute; left: 0; color: var(--teal); }
+
+    /* Live Browser Edit Toolbar & Highlights */
+    #edit-bar {
+      position: fixed; left: 285px; bottom: 2px; z-index: 60;
+      display: flex; align-items: center; gap: 6px;
+      opacity: 0.25; transition: opacity 0.2s;
+    }
+    #edit-bar:hover, body.editing #edit-bar { opacity: 0.98; }
+    body.editing [contenteditable="true"] {
+      outline: 1.5px dashed #2563eb;
+      outline-offset: 2px;
+      border-radius: 3px;
+      background-color: rgba(239, 246, 255, 0.35);
+    }
+    body.editing [contenteditable="true"]:focus {
+      outline: 2px solid #dc2626;
+      background-color: #ffffff;
+    }
+    #edit-only-btns { display: none; gap: 6px; }
+    body.editing #edit-only-btns { display: flex; }
+  </style>
+</head>
+<body>
+  <!-- Shared SVG Arrowhead Markers -->
+  <svg style="position:absolute; width:0; height:0;" aria-hidden="true">
+    <defs>
+      <marker id="mBlk" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9z" fill="#333333"/></marker>
+      <marker id="mBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9z" fill="#1d4ed8"/></marker>
+      <marker id="mAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9z" fill="#b45309"/></marker>
+      <marker id="mTeal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9z" fill="#0b6e68"/></marker>
+      <marker id="mViolet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9z" fill="#6d28d9"/></marker>
+    </defs>
+  </svg>
+
+  <!-- Subtle Toolbar: Reveal Shortcuts -->
+  <div id="edit-bar">
+    <button class="q-btn" onclick="goTo(8)" title="Overall Pipeline Slide 8">Pipeline</button>
+    <button class="q-btn" onclick="Reveal.toggleOverview()" title="Slide Overview (O / Esc)">Overview (O)</button>
+  </div>
+
+  <!-- Reveal.js Presentation Deck -->
+  <div class="reveal">
+    <div class="slides">
+    <!-- SLIDE 1: Title (Extracted CMU RI + ICL Title Template) -->
+    <section data-slide-num="1" data-title="Title">
+      <div class="slide-inner title-tpl">
+        <div class="tpl-bar-top">
+          <div style="height:7px; background:#FFAD00;"></div>
+          <div style="height:20px; background:#4D4D4D;"></div>
+          <div style="height:10px; background:#900020;"></div>
+        </div>
+        <div class="col-wide-l" style="padding-top:6px;">
+          <div style="display:flex; flex-direction:column; gap:16px;">
+            <div style="font-size:15px; font-weight:700; color:var(--cmu-red); letter-spacing:0.3px;">IFAC CPHS 2026 &nbsp;·&nbsp; Carnegie Mellon University</div>
+            <h1 style="font-family:'Times New Roman', Georgia, serif; font-size:38px; font-weight:400; color:#000; line-height:1.18; margin:0; text-transform:none;">
+              Robustifying Long-Term Human–Robot Collaboration through an Intent- and Progress-Aware Framework
+            </h1>
+            <div style="width:82px; height:3.5px; background:var(--cmu-red);"></div>
+            <div style="font-size:18px; color:#222; line-height:1.45;">
+              Peiqi Yu<sup>†</sup>, Yuner Zhang<sup>†</sup>, Abulikemu Abuduweili, Jianlin Dou, Ruixuan Liu, and Changliu Liu
+            </div>
+            <div style="font-size:14.5px; color:var(--muted);">Robotics Institute &amp; Intelligent Control Lab &nbsp;·&nbsp; † Equal contribution &nbsp;·&nbsp; NSF Supported</div>
+          </div>
+          <div class="media-wrap">
+            <img src="slides_assets/paper/experimental_setup4.png" style="max-height:390px; border:1px solid #cbd5e1; border-radius:6px;" alt="Experimental Setup"/>
+          </div>
+        </div>
+        <img src="slides_assets/tpl/s1_0.png" style="position:absolute; left:36px; bottom:56px; height:86px; width:auto;" alt="The Robotics Institute"/>
+        <img src="slides_assets/tpl/m0_title_lay_4.png" style="position:absolute; left:132px; bottom:60px; height:22px; width:auto;" alt="Carnegie Mellon University"/>
+        <img src="slides_assets/tpl/m0_title_lay_3.png" style="position:absolute; right:34px; bottom:50px; height:94px; width:auto;" alt="Intelligent Control Lab"/>
+        <div class="tpl-bar-bot">
+          <div style="height:10px; background:#4D4D4D;"></div>
+          <div style="height:24px; background:#900020;"></div>
+          <div style="height:7px; background:#FFAD00;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 2: Background: Collaborative Robots in Industry -->
+    <section data-slide-num="2" data-title="Background: Collaborative Robots in Industry">
+      <div class="slide-inner">
+        <div class="top-accent"></div>
+      <div class="s-head full"><div class="s-kicker">1 · Background</div><h2 class="s-title">From Caged Automation to Human–Robot Collaboration</h2></div>
+      <div class="two-col">
+        <div class="media-wrap">
+          <img src="slides_assets/bg_hrc_collab.jpg" style="max-height:360px; border-radius:6px; border:1px solid #e2e8f0;" alt="Human-robot collaboration"/>
+          <div class="cap">Close physical human–robot co-operation on shared tasks (Peternel et al., Wikimedia Commons)</div>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:18px; height:100%; justify-content:center;">
+          <img src="slides_assets/bg_collab_palletizer.png" style="max-height:220px; object-fit:contain;" alt="Collaborative robot arm"/>
+          <ul class="acad">
+            <li><strong>Flexible manufacturing:</strong> frequent product variations need human adaptability</li>
+            <li><strong>Human + Robot synergy:</strong> humans lead decisions; cobots assist physically</li>
+          </ul>
+        </div>
+      </div>
+    
+      </div>
+    </section>
+
+    <!-- SLIDE 3: Background: Defining Long-Term Collaborative Assembly -->
+    <section data-slide-num="3" data-title="Background: What is Long-Term Assembly?">
+      <div class="slide-inner">
+        <div class="top-accent"></div>
+      <div class="s-head full"><div class="s-kicker">1 · Background</div><h2 class="s-title">What Defines Long-Term Collaborative Assembly?</h2></div>
+      <div style="display:grid; grid-template-columns:0.94fr 1.06fr; gap:28px; flex:1; min-height:0; align-items:center;">
+        <!-- Left: Bullet points defining Long-Term Assembly -->
+        <div style="display:flex; flex-direction:column; justify-content:center;">
+          <ul class="acad" style="gap:16px;">
+            <li><strong>Multiple dependent stages:</strong> continuous robot assistance across coupled assembly steps</li>
+            <li><strong>Human-led goal &amp; order:</strong> the human sets the pace and freely switches between valid build sequences</li>
+            <li><strong>Unobservable intent &amp; progress:</strong> robot must infer both current build state and human intent online</li>
+            <li><strong>Context-dependent support:</strong> delivers needed parts and executes assistive motions at the right moment</li>
+          </ul>
+        </div>
+        <!-- Right: Online Open-Access Figure illustrating Long-Horizon HRC Assembly -->
+        <div class="media-wrap" style="gap:8px;">
+          <img src="slides_assets/bg_long_horizon_hrc.png" style="max-height:405px; border-radius:6px; border:1px solid #cbd5e1;" alt="Long-horizon human-robot collaborative assembly"/>
+          <div class="cap" style="font-size:13px;">Multi-step human–robot collaborative assembly across coupled sub-tasks (Benchmarking HRCA, arXiv:2402.00708)</div>
+        </div>
+      </div>
+    
+      </div>
+    </section>
+
+    <!-- SLIDE 4: Motivation: Four Challenges in Human-Led Assembly -->
+    <section data-slide-num="4" data-title="Motivation: Four Challenges in Human-Led Assembly">
+      <div class="slide-inner">
+        <div class="top-accent"></div>
+      <div class="s-head full"><div class="s-kicker">2 · Motivation</div><h2 class="s-title">Challenges in Long-Term Human-Led Assembly</h2></div>
+      <div class="col-wide-l">
+        <ul class="acad" style="gap:16px;">
+          <li><strong>Unobserved build progress</strong> ⇒ RGB-D state matching &amp; GCN prediction</li>
+          <li><strong>Visual distraction from bystanders</strong> ⇒ Active-collaborator pose selection</li>
+          <li><strong>User variability &amp; idle false triggers</strong> ⇒ Online adaptation &amp; safety gating</li>
+          <li><strong>Branching build order ambiguity</strong> ⇒ Speech commands override priors</li>
+        </ul>
+        <div class="media-wrap">
+          <img src="slides_assets/paper/experimental_setup4.png" style="max-height:400px; border-radius:6px;" alt="Workcell"/>
+        </div>
+      </div>
+    
+      </div>
+    </section>
+
+    <!-- SLIDE 5: Motivation: Why Progress & Intent Must Jointly Guide Help -->
+    <section data-slide-num="5" data-title="Motivation: Why Progress & Intent Must Jointly Guide Help">
+      <div class="slide-inner">
+        <div class="top-accent"></div>
+      <div class="s-head full"><div class="s-kicker">2 · Motivation</div><h2 class="s-title">Two Core Ambiguities: Progress &amp; Intent Must Work Together</h2></div>
+      <div class="col-wide-r">
+        <div class="media-wrap"><img src="slides_assets/paper/final_assembly.png" style="max-height:390px;" alt="Toy car parts"/></div>
+        <div style="display:flex; flex-direction:column; gap:18px;">
+          <div class="card-soft" style="border-left:4px solid var(--blue);">
+            <svg viewBox="0 0 540 155" style="width:100%;">
+              <text x="6" y="20" font-size="16" font-weight="700" fill="#1d4ed8">1. Same Human Action → Different Parts</text>
+              <rect x="6" y="42" width="158" height="60" rx="6" fill="#fef9e7" stroke="#b45309" stroke-width="2"/><text x="85" y="77" text-anchor="middle" font-size="15.5" font-weight="700">Get Connectors</text>
+              <path d="M168 72 L240 50" stroke="#1d4ed8" stroke-width="2.5" class="flow" marker-end="url(#mBlue)"/>
+              <path d="M168 72 L240 102" stroke="#333" stroke-width="2.5" class="flow" marker-end="url(#mBlk)"/>
+              <rect x="246" y="30" width="275" height="40" rx="6" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.8"/><text x="383" y="55" text-anchor="middle" font-size="14.5" font-weight="700">Stage A → Deliver Short Tube</text>
+              <rect x="246" y="82" width="275" height="40" rx="6" fill="#0f2334"/><text x="383" y="107" text-anchor="middle" font-size="14.5" font-weight="700" fill="#5eead4">Stage B → Deliver Long Tube</text>
+            </svg>
+          </div>
+          <div class="card-soft" style="border-left:4px solid var(--teal);">
+            <svg viewBox="0 0 540 155" style="width:100%;">
+              <text x="6" y="20" font-size="16" font-weight="700" fill="#0b6e68">2. Same Stage → Different Assistance</text>
+              <rect x="6" y="42" width="158" height="60" rx="6" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"/><text x="85" y="77" text-anchor="middle" font-size="15.5" font-weight="700">Same Build State</text>
+              <path d="M168 72 L240 50" stroke="#0b6e68" stroke-width="2.5" class="flow" marker-end="url(#mTeal)"/>
+              <path d="M168 72 L240 102" stroke="#333" stroke-width="2.5" class="flow" marker-end="url(#mBlk)"/>
+              <rect x="246" y="30" width="275" height="40" rx="6" fill="#e6f5f3" stroke="#0b6e68" stroke-width="1.8"/><text x="383" y="55" text-anchor="middle" font-size="14.5" font-weight="700">Connectors → Deliver Tube</text>
+              <rect x="246" y="82" width="275" height="40" rx="6" fill="#0f2334"/><text x="383" y="107" text-anchor="middle" font-size="14.5" font-weight="700" fill="#fcd34d">Screws → Rotate / Hold</text>
+            </svg>
+          </div>
+        </div>
+      </div>
+    
+      </div>
+    </section>
+
+    <!-- SLIDE 6: Problem Formulation: Collaborative Task Graph -->
+    <section data-slide-num="6" data-title="Problem Formulation: Collaborative Task Graph">
+      <div class="slide-inner">
+        <div class="top-accent"></div>
+      <div class="s-head full"><div class="s-kicker">3 · Problem Formulation</div><h2 class="s-title">Collaborative Task Graph 𝒢<sup>t</sup> with Assembly Stages</h2></div>
+      <div class="col-wide-l" style="gap:24px;">
+        <!-- Left: Task Graph with REAL stage photos from Figure 1! -->
+        <div class="media-wrap" style="align-items:flex-start; gap:6px;">
+          <div style="display:flex; gap:12px; align-items:center;">
+            <span id="tg-lbl" style="font-size:14px; font-weight:700; color:var(--amber);">Plan 1: Bottom → Middle → Top → Wheels</span>
+            <button class="q-btn" onclick="togglePlan()">Toggle Plan 1 / Plan 2</button>
+          </div>
+          <svg viewBox="0 0 640 420" style="width:100%; max-height:420px;">
+            <rect x="240" y="376" width="160" height="32" rx="4" fill="#e2e8f0" stroke="#64748b"/><text x="320" y="397" text-anchor="middle" font-size="14" font-weight="700">Task Initiation</text>
+            <rect x="240" y="10" width="160" height="32" rx="4" fill="#0f2334"/><text x="320" y="31" text-anchor="middle" font-size="14" font-weight="700" fill="#5eead4">Task Completion</text>
+
+            <path d="M320 376 L320 348" stroke="#333" stroke-width="2" marker-end="url(#mBlk)"/>
+            <path d="M320 310 L320 286" stroke="#333" stroke-width="2" marker-end="url(#mBlk)"/>
+            <path id="tg-p1a" d="M298 266 Q205 266 155 248" stroke="#b45309" stroke-width="3" fill="none" class="flow"/>
+            <path id="tg-p1b" d="M135 210 L135 176" stroke="#b45309" stroke-width="3" class="flow"/>
+            <path id="tg-p1c" d="M158 144 L298 112" stroke="#b45309" stroke-width="3" fill="none" class="flow"/>
+
+            <path id="tg-p2a" d="M342 266 Q435 266 485 248" stroke="#0b6e68" stroke-width="2" fill="none" opacity="0.28"/>
+            <path id="tg-p2b" d="M505 210 L505 176" stroke="#0b6e68" stroke-width="2" opacity="0.28"/>
+            <path id="tg-p2c" d="M482 144 L342 112" stroke="#0b6e68" stroke-width="2" fill="none" opacity="0.28"/>
+
+            <path d="M320 242 L320 132" stroke="#64748b" stroke-width="1.8" stroke-dasharray="4 4"/>
+            <path d="M320 84 L320 45" stroke="#333" stroke-width="2.5" marker-end="url(#mBlk)"/>
+
+            <!-- Real stage photos from Figure 1! -->
+            <image href="slides_assets/stage_bottom.png" x="355" y="268" width="94" height="72"/>
+            <image href="slides_assets/stage_middle.png" x="12" y="132" width="90" height="72"/>
+            <image href="slides_assets/stage_top.png" x="536" y="132" width="92" height="74"/>
+            <image href="slides_assets/stage_wheels.png" x="354" y="48" width="94" height="72"/>
+
+            <!-- Nodes -->
+            <circle cx="320" cy="328" r="17" fill="#fed7aa" stroke="#c2410c" stroke-width="2"/><text x="320" y="333" text-anchor="middle" font-weight="700">1</text>
+            <circle cx="320" cy="268" r="17" fill="#fed7aa" stroke="#c2410c" stroke-width="2"/><text x="320" y="273" text-anchor="middle" font-weight="700">2</text>
+            <text x="320" y="302" text-anchor="middle" font-size="13.5" font-weight="700">The Bottom</text>
+
+            <circle cx="135" cy="228" r="17" fill="#fef08a" stroke="#b45309" stroke-width="2"/><text x="135" y="233" text-anchor="middle" font-weight="700">3</text>
+            <circle cx="135" cy="156" r="17" fill="#fef08a" stroke="#b45309" stroke-width="2"/><text x="135" y="161" text-anchor="middle" font-weight="700">4</text>
+            <text x="135" y="196" text-anchor="middle" font-size="13.5" font-weight="700">The Middle</text>
+
+            <circle cx="505" cy="228" r="17" fill="#bbf7d0" stroke="#16a34a" stroke-width="2"/><text x="505" y="233" text-anchor="middle" font-weight="700">5</text>
+            <circle cx="505" cy="156" r="17" fill="#bbf7d0" stroke="#16a34a" stroke-width="2"/><text x="505" y="161" text-anchor="middle" font-weight="700">6</text>
+            <text x="505" y="196" text-anchor="middle" font-size="13.5" font-weight="700">The Top</text>
+
+            <circle cx="320" cy="106" r="19" fill="#bfdbfe" stroke="#1d4ed8" stroke-width="2.2"/><text x="320" y="112" text-anchor="middle" font-weight="700">7</text>
+            <text x="234" y="110" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1d4ed8">Install Wheels</text>
+          </svg>
+        </div>
+
+        <!-- Right: Symbol Legend with Crisp Visual Icons! -->
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <div class="card-soft" style="border-left:4px solid var(--navy); padding:8px 14px;">
+            <div style="font-family:'Times New Roman', serif; font-size:21px; font-weight:700; line-height:1.2;">𝒢<sup>t</sup> = (𝒱<sub>A</sub>, 𝒱<sub>H</sub>, 𝒱<sub>R</sub>, ℰ, s<sup>t</sup>)</div>
+          </div>
+
+          <div class="card-soft" style="display:flex; align-items:center; gap:12px; padding:8px 14px;">
+            <svg viewBox="0 0 40 40" width="34" height="34" style="flex-shrink:0;"><rect x="4" y="16" width="14" height="14" rx="3" fill="#93c5fd" stroke="#1d4ed8" stroke-width="2"/><rect x="22" y="16" width="14" height="14" rx="3" fill="#93c5fd" stroke="#1d4ed8" stroke-width="2"/><rect x="13" y="4" width="14" height="12" rx="3" fill="#1d4ed8"/></svg>
+            <div style="line-height:1.28;"><strong style="color:var(--blue); font-size:15px;">𝒱<sub>A</sub> · Assembly Progress</strong><br/><span style="font-size:13px; color:#475569;">Which car parts &amp; stages are currently built</span></div>
+          </div>
+
+          <div class="card-soft" style="display:flex; align-items:center; gap:12px; padding:8px 14px;">
+            <svg viewBox="0 0 40 40" width="34" height="34" style="flex-shrink:0;"><circle cx="20" cy="10" r="6" fill="#fde68a" stroke="#b45309" stroke-width="2"/><path d="M10 34 C10 22 30 22 30 34" fill="#fde68a" stroke="#b45309" stroke-width="2"/><path d="M26 24 L36 16" stroke="#b45309" stroke-width="3" stroke-linecap="round"/></svg>
+            <div style="line-height:1.28;"><strong style="color:var(--amber); font-size:15px;">𝒱<sub>H</sub> · Human Intent</strong><br/><span style="font-size:13px; color:#475569;">Physical reach cues &amp; spoken commands</span></div>
+          </div>
+
+          <div class="card-soft" style="display:flex; align-items:center; gap:12px; padding:8px 14px;">
+            <img src="slides_assets/kinova_arm.png" width="34" height="34" style="object-fit:contain; flex-shrink:0;" alt="Robot icon"/>
+            <div style="line-height:1.28;"><strong style="color:var(--coral); font-size:15px;">𝒱<sub>R</sub> · Robot Assistance</strong><br/><span style="font-size:13px; color:#475569;">Deliver tube, rotate, lift, hold, or stop</span></div>
+          </div>
+
+          <div class="card-soft" style="display:flex; align-items:center; gap:12px; padding:8px 14px;">
+            <svg viewBox="0 0 40 40" width="34" height="34" style="flex-shrink:0;"><circle cx="9" cy="20" r="5" fill="#0b6e68"/><circle cx="31" cy="10" r="5" fill="#1d4ed8"/><circle cx="31" cy="30" r="5" fill="#b45309"/><line x1="14" y1="18" x2="26" y2="12" stroke="#334155" stroke-width="2"/><line x1="14" y1="22" x2="26" y2="28" stroke="#334155" stroke-width="2" stroke-dasharray="3 2"/></svg>
+            <div style="line-height:1.28;"><strong style="color:var(--teal); font-size:15px;">ℰ &amp; s<sup>t</sup> · Relations &amp; State</strong><br/><span style="font-size:13px; color:#475569;">Precedence links &amp; active graph context</span></div>
+          </div>
+
+          <button class="q-btn" style="align-self:flex-start; margin-top:2px;" onclick="goTo(27)">View Full Sub-Task Graph (Backup) →</button>
+        </div>
+      </div>
+    
+      </div>
+    </section>
+
+
+    <!-- SLIDE 7: Problem Setting: Toy-Car Assembly & Hardware -->
+    <section data-slide-num="7" data-title="Problem Setting: Toy-Car Assembly & Hardware">
+      <div class="slide-inner">
+        <div class="top-accent"></div>
+      <div class="s-head full"><div class="s-kicker">4 · Problem Setting</div><h2 class="s-title">Toy-Car Assembly Task &amp; Physical Setup</h2></div>
+      <div class="col-wide-l">
+        <div class="media-wrap">
+          <img src="slides_assets/paper/experimental_setup4.png" style="max-height:430px; border-radius:6px;" alt="Experimental setup"/>
+          <div class="cap">KINOVA GEN3 robot, OAK-D Lite RGB-D camera, and microphone</div>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:16px;">
+          <img src="slides_assets/paper/final_assembly.png" style="max-height:220px; object-fit:contain;" alt="Toy car"/>
+          <ul class="acad">
+            <li>4 stages: Bottom, Middle, Top, Wheels
+              <ul><li>Middle &amp; Top allow alternative build orders</li></ul>
+            </li>
+            <li>Robot primitives: deliver tube, rotate, lift, hold, stop</li>
+          </ul>
+        </div>
+      </div>
+    
+      </div>
+    </section>
+
+    <!-- SLIDE 8: Pipeline: Intent- and Progress-Aware Framework -->
+    <section data-slide-num="8" data-title="Pipeline: Intent- and Progress-Aware Framework">
+      <div class="slide-inner">
+        <div class="top-accent"></div>
+      <div class="s-head full" style="display:flex; justify-content:space-between; align-items:flex-end;">
+        <div><div class="s-kicker">5 · Pipeline Design</div><h2 class="s-title">Intent- and Progress-Aware Framework</h2></div>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <span id="pipe-step-lbl" style="font-size:13px; font-weight:700; color:var(--blue);">Step 1 / 5 · Environment &amp; Inputs</span>
+          <button class="q-btn" onclick="stepPipe(-1)">‹ Step</button>
+          <button class="q-btn" onclick="stepPipe(1)">Step ›</button>
+        </div>
+      </div>
+      <div class="media-wrap">
+        <svg viewBox="0 0 1200 490" style="width:100%; max-height:500px;">
+          <rect x="275" y="10" width="908" height="468" rx="14" fill="#ffffff" stroke="#2f528f" stroke-width="1.8" stroke-dasharray="7 5"/>
+
+          <!-- Stage 5: Task Graph Header (Clickable -> S6) -->
+          <g id="ps-5a" class="p-stage p-node fragment fade-in" data-fragment-index="4" onclick="goTo(6)">
+            <rect class="box-b" x="296" y="20" width="866" height="78" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+            <text x="318" y="48" font-size="18" font-weight="700" fill="#16a34a">Collaborative Task Graph</text>
+            <text x="318" y="76" font-size="17" font-weight="700" fill="#16a34a" font-family="Georgia, serif">𝒢_t = (𝒱_A, 𝒱_H, 𝒱_R, E, s_t)</text>
+            <circle cx="620" cy="40" r="7" fill="#93c5fd" stroke="#1d4ed8"/><text x="633" y="45" font-size="14" fill="#1d4ed8">V_A: Assembly Progress Nodes</text>
+            <circle cx="620" cy="63" r="7" fill="#fde68a" stroke="#b45309"/><text x="633" y="68" font-size="14" fill="#b45309">V_H: Human Intent Nodes</text>
+            <circle cx="620" cy="86" r="7" fill="#fdba74" stroke="#c2410c"/><text x="633" y="91" font-size="14" fill="#c2410c">V_R: Robot Assistance Nodes</text>
+          </g>
+
+          <!-- Stage 1: Environment & Inputs -->
+          <g id="ps-1" class="p-stage shown">
+            <text x="70" y="212" text-anchor="middle" font-size="16">Visual</text>
+            <text x="70" y="230" text-anchor="middle" font-size="16">Perception</text>
+            <image href="slides_assets/env_scene.png" x="20" y="244" width="100" height="72" preserveAspectRatio="xMidYMid slice"/>
+            <text x="70" y="334" text-anchor="middle" font-size="15">Environment E</text>
+            <text x="70" y="416" text-anchor="middle" font-size="16">Audio</text>
+            <text x="70" y="434" text-anchor="middle" font-size="16">Perception</text>
+
+            <image href="slides_assets/obj_yolo.png" x="148" y="122" width="90" height="44" preserveAspectRatio="xMidYMid slice"/>
+            <image href="slides_assets/fig1_cad_obj.png" x="148" y="168" width="90" height="42" preserveAspectRatio="xMidYMid slice"/>
+            <text x="255" y="168" text-anchor="middle" font-size="15" font-style="italic">O_Vo</text>
+
+            <image href="slides_assets/fig1_rgb_human.png" x="148" y="256" width="90" height="44" preserveAspectRatio="xMidYMid slice"/>
+            <image href="slides_assets/human_depth.png" x="148" y="302" width="90" height="42" preserveAspectRatio="xMidYMid slice"/>
+            <text x="255" y="300" text-anchor="middle" font-size="15" font-style="italic">O_Vh</text>
+
+            <image href="slides_assets/audio_wave.png" x="148" y="402" width="84" height="44"/>
+            <text x="255" y="430" text-anchor="middle" font-size="15" font-style="italic">O_A</text>
+
+            <path d="M124 220 L136 220 L136 163 L146 163" stroke="#333" stroke-width="2" fill="none" class="flow"/>
+            <path d="M124 220 L136 220 L136 295 L146 295" stroke="#333" stroke-width="2" fill="none" class="flow"/>
+            <path d="M124 424 L146 424" stroke="#333" stroke-width="2" fill="none" class="flow"/>
+          </g>
+
+          <!-- Stage 2: Assembly State Update V_A -->
+          <g id="ps-2" class="p-stage fragment fade-in" data-fragment-index="1">
+            <rect x="296" y="110" width="468" height="104" rx="8" fill="#ebf3fa" stroke="#93c5fd" stroke-width="1"/>
+            <text x="480" y="130" text-anchor="middle" font-size="15" font-weight="700" fill="#1d4ed8">Assembly State Update V_A</text>
+            <path d="M272 163 L316 163" stroke="#1d4ed8" stroke-width="2.5" class="flow" marker-end="url(#mBlue)"/>
+            <g class="p-node" onclick="goTo(9)">
+              <rect class="box-b" x="320" y="140" width="178" height="60" rx="8" fill="#b4c7e7" stroke="#1c3052" stroke-width="1.6"/>
+              <text x="409" y="166" text-anchor="middle" font-size="14.5" font-weight="700">Assembly Status</text>
+              <text x="409" y="186" text-anchor="middle" font-size="14.5" font-weight="700">Estimation</text>
+            </g>
+            <path d="M500 170 L548 170" stroke="#333" stroke-width="2.5" class="flow" marker-end="url(#mBlk)"/>
+            <text x="524" y="162" text-anchor="middle" font-size="14" font-style="italic">ŝ_A</text>
+            <g class="p-node" onclick="goTo(10)">
+              <rect class="box-b" x="552" y="140" width="166" height="60" rx="8" fill="#b4c7e7" stroke="#1c3052" stroke-width="1.6"/>
+              <text x="635" y="166" text-anchor="middle" font-size="14.5" font-weight="700">Next Step</text>
+              <text x="635" y="186" text-anchor="middle" font-size="14.5" font-weight="700">Prediction</text>
+            </g>
+          </g>
+
+          <!-- Stage 3: Human Vision Update V_H -->
+          <g id="ps-3" class="p-stage fragment fade-in" data-fragment-index="2">
+            <rect x="296" y="226" width="468" height="238" rx="8" fill="#fffae9" stroke="#fde68a" stroke-width="1"/>
+            <text x="480" y="246" text-anchor="middle" font-size="15" font-weight="700" fill="#b45309">Human State Update V_H</text>
+            <path d="M272 295 L316 295" stroke="#b45309" stroke-width="2.5" class="flow" marker-end="url(#mAmber)"/>
+            <g class="p-node" onclick="goTo(11)">
+              <rect class="box-b" x="320" y="260" width="178" height="68" rx="8" fill="#ffe6a1" stroke="#1c3052" stroke-width="1.6"/>
+              <text x="409" y="286" text-anchor="middle" font-size="14.5" font-weight="700">Hierarchical</text>
+              <text x="409" y="305" text-anchor="middle" font-size="14.5" font-weight="700">Human Pose</text>
+              <text x="409" y="323" text-anchor="middle" font-size="14.5" font-weight="700">Detection</text>
+            </g>
+            <path d="M500 294 L548 294" stroke="#333" stroke-width="2.5" class="flow" marker-end="url(#mBlk)"/>
+            <text x="524" y="284" text-anchor="middle" font-size="14" font-style="italic">ẑ_H</text>
+            <g class="p-node" onclick="goTo(13)">
+              <rect class="box-b" x="552" y="260" width="186" height="68" rx="8" fill="#ffe6a1" stroke="#1c3052" stroke-width="1.6"/>
+              <text x="645" y="288" text-anchor="middle" font-size="14.5" font-weight="700">Human Physical</text>
+              <text x="645" y="308" text-anchor="middle" font-size="14.5" font-weight="700">Action Prediction</text>
+              <path d="M685 330 Q645 356 605 330" stroke="#333" stroke-width="1.8" stroke-dasharray="4 3" fill="none" marker-end="url(#mBlk)"/>
+              <text x="645" y="366" text-anchor="middle" font-size="12">Online Adaptation</text>
+            </g>
+          </g>
+
+          <!-- Stage 4: Speech Recognition -->
+          <g id="ps-4" class="p-stage fragment fade-in" data-fragment-index="3">
+            <path d="M272 424 L386 424" stroke="#6d28d9" stroke-width="2.5" class="flow" marker-end="url(#mViolet)"/>
+            <g class="p-node" onclick="goTo(17)">
+              <rect class="box-b" x="390" y="390" width="260" height="60" rx="8" fill="#f2eaf9" stroke="#1c3052" stroke-width="1.6"/>
+              <text x="520" y="416" text-anchor="middle" font-size="14.5" font-weight="700">Human Speech Action</text>
+              <text x="520" y="436" text-anchor="middle" font-size="14.5" font-weight="700">Recognition</text>
+            </g>
+          </g>
+
+          <!-- Stage 5: Priority Fusion & Robot Controller -->
+          <g id="ps-5b" class="p-stage fragment fade-in" data-fragment-index="4">
+            <path d="M718 170 L856 170 L856 260" stroke="#333" stroke-width="2.5" fill="none" class="flow" marker-end="url(#mBlk)"/>
+            <circle cx="835" cy="216" r="11" fill="#fff" stroke="#333"/><text x="835" y="220" text-anchor="middle" font-size="12" font-weight="700">3</text>
+            <path d="M738 294 L788 294" stroke="#333" stroke-width="2.5" fill="none" class="flow" marker-end="url(#mBlk)"/>
+            <circle cx="764" cy="274" r="11" fill="#fff" stroke="#333"/><text x="764" y="278" text-anchor="middle" font-size="12" font-weight="700">2</text>
+            <path d="M650 420 L856 420 L856 332" stroke="#333" stroke-width="2.5" fill="none" class="flow" marker-end="url(#mBlk)"/>
+            <circle cx="835" cy="376" r="11" fill="#fff" stroke="#333"/><text x="835" y="380" text-anchor="middle" font-size="12" font-weight="700">1</text>
+
+            <g class="p-node" onclick="goTo(17)">
+              <rect class="box-b" x="794" y="262" width="128" height="66" rx="8" fill="#e2f0d9" stroke="#1c3052" stroke-width="1.8"/>
+              <text x="858" y="290" text-anchor="middle" font-size="14" font-weight="700">Assistance Plan</text>
+              <text x="858" y="310" text-anchor="middle" font-size="14" font-weight="700">Prediction</text>
+            </g>
+            <path d="M924 294 L978 294" stroke="#333" stroke-width="2.5" class="flow" marker-end="url(#mBlk)"/>
+            <rect x="974" y="226" width="192" height="190" rx="8" fill="#fef5ef" stroke="#fdba74" stroke-width="1"/>
+            <text x="1070" y="246" text-anchor="middle" font-size="15" font-weight="700" fill="#c2410c">Robot State Update V_R</text>
+            <g class="p-node" onclick="goTo(24)">
+              <rect class="box-b" x="990" y="262" width="160" height="66" rx="8" fill="#f9d8c1" stroke="#1c3052" stroke-width="1.6"/>
+              <text x="1070" y="290" text-anchor="middle" font-size="14.5" font-weight="700">Robot Motion</text>
+              <text x="1070" y="310" text-anchor="middle" font-size="14.5" font-weight="700">Controller</text>
+            </g>
+            <path d="M1070 330 L1070 376" stroke="#333" stroke-width="2.5" class="flow" marker-end="url(#mBlk)"/>
+            <image href="slides_assets/kinova_arm.png" x="1102" y="346" width="44" height="52"/>
+            <text x="1050" y="402" text-anchor="middle" font-size="15">Robot Motion q</text>
+          </g>
+        </svg>
+      </div>
+    
+      </div>
+    </section>
+
+    <!-- SLIDE 9: Assembly Progress Estimation (Method) -->
+    <section data-slide-num="9" data-title="Assembly Progress Estimation (Method)">
+      <div class="slide-inner">
+        <div class="top-accent"></div>
+      <div class="head-with-map">
+        <div class="s-head"><div class="s-kicker">5.1 · Assembly Progress (𝒱<sub>A</sub>)</div><h2 class="s-title">Assembly Status Estimation &amp; Next-Step Prediction</h2></div>
+        <div class="mini-map" data-focus="va" onclick="goTo(8)" title="Callback to Overall Pipeline (Slide 8)"></div>
+      </div>
+      <div class="cb-bar">
+        <span><strong style="color:var(--blue);">↩ Overall Pipeline Callback:</strong> Blue Branch (𝒱<sub>A</sub>) &nbsp;·&nbsp; Input <em>O<sub>Vo</sub><sup>t</sup></em> → <strong>Assembly Status Estimation (ŝ<sub>A</sub><sup>t</sup>)</strong> → <strong>Next Step Prediction (p̂<sub>next</sub><sup>t</sup>)</strong></span>
+        <div class="cb-steps">
+          <span class="cb-pill on" style="background:var(--blue);">Method</span>
+          <span class="cb-pill" onclick="goTo(10)">Results</span>
+        </div>
+      </div>
+
+      <!-- Larger Horizontal Module Pipeline -->
+      <div style="display:grid; grid-template-columns:1fr 20px 1fr 20px 1fr 20px 1fr 20px 1fr; align-items:stretch; gap:6px; flex:1; min-height:0; margin-top:2px;">
+        <div class="card-soft" style="padding:10px 8px; display:flex; flex-direction:column; align-items:center; justify-content:space-between; text-align:center;">
+          <strong style="font-size:15.5px;">1. RGB-D Scene</strong>
+          <img src="slides_assets/env_scene.png" style="width:100%; height:180px; object-fit:contain;" alt="RGB-D"/>
+          <span style="font-size:13px; color:#475569;">Tabletop view <em>O<sub>Vo</sub><sup>t</sup></em></span>
+        </div>
+        <div style="display:flex; align-items:center; justify-content:center; font-size:22px; font-weight:700; color:var(--blue);">→</div>
+        <div class="card-soft" style="padding:10px 8px; display:flex; flex-direction:column; align-items:center; justify-content:space-between; text-align:center; border-top:3.5px solid var(--blue);">
+          <strong style="font-size:15.5px; color:var(--blue);">2. YOLO + Depth</strong>
+          <img src="slides_assets/asm_yolo.png" style="width:100%; height:180px; object-fit:contain;" alt="YOLO"/>
+          <span style="font-size:13px; color:#475569;">Part boxes + cloud</span>
+        </div>
+        <div style="display:flex; align-items:center; justify-content:center; font-size:22px; font-weight:700; color:var(--blue);">→</div>
+        <div class="card-soft" style="padding:10px 8px; display:flex; flex-direction:column; align-items:center; justify-content:space-between; text-align:center; border-top:3.5px solid var(--blue);">
+          <strong style="font-size:15.5px; color:var(--blue);">3. ICP + CAD</strong>
+          <img src="slides_assets/asm_cad.png" style="width:100%; height:180px; object-fit:contain;" alt="CAD ICP"/>
+          <span style="font-size:13px; color:#475569;">State estimate <em>ŝ<sub>A</sub><sup>t</sup></em></span>
+        </div>
+        <div style="display:flex; align-items:center; justify-content:center; font-size:22px; font-weight:700; color:var(--teal);">→</div>
+        <div class="card-soft" style="padding:10px 8px; display:flex; flex-direction:column; align-items:center; justify-content:space-between; text-align:center; border-top:3.5px solid var(--teal);">
+          <strong style="font-size:15.5px; color:var(--teal);">4. 16-Node GCN</strong>
+          <svg viewBox="0 0 180 120" style="width:100%; height:175px;">
+            <line x1="44" y1="24" x2="136" y2="24" stroke="#94a3b8" stroke-width="2.2"/>
+            <line x1="44" y1="24" x2="44" y2="96" stroke="#94a3b8" stroke-width="2.2"/>
+            <line x1="136" y1="24" x2="136" y2="96" stroke="#94a3b8" stroke-width="2.2"/>
+            <line x1="44" y1="96" x2="136" y2="96" stroke="#94a3b8" stroke-width="2.2"/>
+            <line x1="44" y1="24" x2="90" y2="60" stroke="#0b6e68" stroke-width="2.5" class="flow"/>
+            <line x1="136" y1="96" x2="90" y2="60" stroke="#0b6e68" stroke-width="2.5" class="flow"/>
+            <circle cx="44" cy="24" r="13" fill="#1d4ed8"/><circle cx="136" cy="24" r="13" fill="#1d4ed8"/>
+            <circle cx="44" cy="96" r="13" fill="#1d4ed8"/><circle cx="136" cy="96" r="13" fill="#93c5fd"/>
+            <circle cx="90" cy="60" r="18" fill="#ccfbf1" stroke="#0b6e68" stroke-width="2.6" class="pulse"/>
+            <text x="90" y="64" text-anchor="middle" font-size="12" font-weight="800" fill="#0b6e68">GCN</text>
+          </svg>
+          <span style="font-size:13px; color:#475569;">2-layer GCN (32 ch)</span>
+        </div>
+        <div style="display:flex; align-items:center; justify-content:center; font-size:22px; font-weight:700; color:var(--teal);">→</div>
+        <div class="card-soft" style="padding:10px 8px; display:flex; flex-direction:column; align-items:center; justify-content:space-between; text-align:center; background:var(--teal-l); border-color:var(--teal);">
+          <strong style="font-size:15.5px; color:var(--teal);">5. Next Step <em>p̂<sub>next</sub></em></strong>
+          <svg viewBox="0 0 180 120" style="width:100%; height:175px;">
+            <rect x="10" y="14" width="160" height="28" rx="5" fill="#0b6e68"/><text x="90" y="33" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">Short Tube (#1)</text>
+            <rect x="10" y="50" width="128" height="26" rx="5" fill="#cbd5e1"/><text x="74" y="67" text-anchor="middle" font-size="12" fill="#334155">Long Tube (#2)</text>
+            <rect x="10" y="84" width="160" height="25" rx="5" fill="#fee2e2" stroke="#b91c1c" stroke-dasharray="3 2"/><text x="90" y="101" text-anchor="middle" font-size="11.5" fill="#b91c1c">Wheel (Ineligible)</text>
+          </svg>
+          <span style="font-size:13px; color:#065f5b; font-weight:700;">Ranked valid tubes</span>
+        </div>
+      </div>
+
+      <!-- Smaller Compact Role Summary Blocks -->
+      <div class="two-col" style="margin-top:10px; gap:18px; flex:0 0 auto; align-items:stretch;">
+        <div class="card-soft" style="border-left:4px solid var(--blue); padding:8px 14px; display:flex; flex-direction:column; justify-content:center; gap:3px;">
+          <strong style="font-size:14.5px; color:var(--blue);">Pipeline Block 1 · Assembly Status Estimation (Steps 1–3)</strong>
+          <ul class="acad" style="gap:3px;">
+            <li style="font-size:15.5px; line-height:1.24;">Matches YOLO part clouds to <strong>3D CAD via ICP</strong> regardless of table position</li>
+          </ul>
+        </div>
+        <div class="card-soft" style="border-left:4px solid var(--teal); padding:8px 14px; display:flex; flex-direction:column; justify-content:center; gap:3px;">
+          <strong style="font-size:14.5px; color:var(--teal);">Pipeline Block 2 · Next Step Prediction (Steps 4–5)</strong>
+          <ul class="acad" style="gap:3px;">
+            <li style="font-size:15.5px; line-height:1.24;">Precedence rules filter infeasible parts; <strong>16-node GCN</strong> ranks valid tubes</li>
+          </ul>
+        </div>
+      </div>
+    
+      </div>
+    </section>
+
+    <!-- SLIDE 10: Assembly Progress Estimation (Results) -->
+    <section data-slide-num="10" data-title="Assembly Progress Estimation (Results)">
+      <div class="slide-inner">
+        <div class="top-accent"></div>
+      <div class="head-with-map">
+        <div class="s-head"><div class="s-kicker">5.1 · Assembly Progress (𝒱<sub>A</sub>)</div><h2 class="s-title">Assembly Progress Evaluation (Fig. 4 &amp; Table 2)</h2></div>
+        <div class="mini-map" data-focus="va" onclick="goTo(8)" title="Callback to Overall Pipeline (Slide 8)"></div>
+      </div>
+      <div class="cb-bar">
+        <span><strong style="color:var(--blue);">↩ Overall Pipeline Callback:</strong> Blue Branch (𝒱<sub>A</sub>) Validation &nbsp;·&nbsp; Status Accuracy &amp; Next-Step Validity</span>
+        <div class="cb-steps">
+          <span class="cb-pill" onclick="goTo(9)">Method</span>
+          <span class="cb-pill on" style="background:var(--blue);">Results</span>
+        </div>
+      </div>
+      <div class="col-wide-l">
+        <div class="media-wrap">
+          <img src="slides_assets/paper/assembly_result.png" style="max-height:430px;" alt="Assembly result"/>
+          <div class="cap">YOLO part detections (left) aligned to 3D CAD poses (right)</div>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:18px;">
+          <table class="acad">
+            <thead><tr><th style="text-align:left;">Metric</th><th>Task 1</th><th>Task 2</th><th>Task 3</th></tr></thead>
+            <tbody>
+              <tr><td style="text-align:left;">Detection Acc.</td><td>94%</td><td>92%</td><td>90%</td></tr>
+              <tr><td style="text-align:left;">State Acc.</td><td><strong>96%</strong></td><td><strong>94%</strong></td><td><strong>95%</strong></td></tr>
+              <tr class="last hi"><td style="text-align:left;">Step Validity</td><td><strong>98%</strong></td><td><strong>97%</strong></td><td><strong>98%</strong></td></tr>
+            </tbody>
+          </table>
+          <ul class="acad">
+            <li><strong>94–96%</strong> state accuracy regardless of table placement</li>
+            <li><strong>97–98%</strong> next-step validity prevents infeasible handoffs</li>
+          </ul>
+        </div>
+      </div>
+    
+      </div>
+    </section>
+
+    <!-- SLIDE 11: Hierarchical Human Pose Detection (Pipeline) -->
+    <section data-slide-num="11" data-title="Hierarchical Human Pose Detection (Pipeline)">
+      <div class="slide-inner">
+        <div class="top-accent"></div>
+      <div class="head-with-map">
+        <div class="s-head"><div class="s-kicker">5.2 · Vision-Based Intent (𝒱<sub>H</sub>)</div><h2 class="s-title">Hierarchical Human Pose Detection Pipeline</h2></div>
+        <div class="mini-map" data-focus="pose" onclick="goTo(8)" title="Callback to Overall Pipeline (Slide 8)"></div>
+      </div>
+      <div class="cb-bar">
+        <span><strong style="color:var(--amber);">↩ Overall Pipeline Callback:</strong> Yellow Branch (𝒱<sub>H</sub> · Module 1) &nbsp;·&nbsp; Input <em>O<sub>Vh</sub><sup>t</sup></em> → <strong>Hierarchical Human Pose Detection</strong> → <em>ẑ<sub>H</sub><sup>t</sup></em></span>
+        <div class="cb-steps">
+          <span class="cb-pill on">Pipeline</span>
+          <span class="cb-pill" onclick="goTo(12)">Bystander Eval</span>
+        </div>
+      </div>
+
+      <!-- True Normal Left-to-Right Academic Pipeline Figure -->
+      <div class="media-wrap" style="margin-top:2px;">
+        <svg viewBox="0 0 1160 400" style="width:100%; max-height:460px;">
+          <!-- 1. Large RGB-D Input Frame -->
+          <rect x="6" y="28" width="218" height="338" rx="10" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.8"/>
+          <text x="115" y="50" text-anchor="middle" font-size="14" font-weight="700" fill="#0f2334">1. RGB-D Input O_Vh</text>
+          <image href="slides_assets/image5.png" x="15" y="60" width="200" height="138" preserveAspectRatio="xMidYMid slice"/>
+          <text x="24" y="76" font-size="11.5" font-weight="700" fill="#fff" stroke="#000" stroke-width="0.4">RGB</text>
+          <image href="slides_assets/image6.png" x="15" y="206" width="200" height="138" preserveAspectRatio="xMidYMid slice"/>
+          <text x="24" y="222" font-size="11.5" font-weight="700" fill="#fff">Depth</text>
+
+          <path d="M226 198 L254 198" stroke="#1d4ed8" stroke-width="2.6" class="flow" marker-end="url(#mBlue)"/>
+
+          <!-- 2. MobileNet Human Detection -->
+          <rect x="258" y="88" width="168" height="220" rx="10" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"/>
+          <text x="342" y="112" text-anchor="middle" font-size="14" font-weight="700" fill="#1d4ed8">2. MobileNet</text>
+          <image href="slides_assets/image9.png" x="268" y="124" width="148" height="132" preserveAspectRatio="xMidYMid meet"/>
+          <text x="342" y="276" text-anchor="middle" font-size="12.5" fill="#334155">Detect all humans</text>
+          <text x="342" y="294" text-anchor="middle" font-size="12.5" fill="#334155">+ 3D depth (X, Y, Z)</text>
+
+          <path d="M428 198 L452 198" stroke="#b45309" stroke-width="2.6" class="flow" marker-end="url(#mAmber)"/>
+
+          <!-- 3. Distance-Triggered Decision Gate -->
+          <polygon points="512,126 574,198 512,270 450,198" fill="#fef08a" stroke="#b45309" stroke-width="2.2"/>
+          <text x="512" y="192" text-anchor="middle" font-size="13.5" font-weight="700" fill="#78350f">3. Closest</text>
+          <text x="512" y="210" text-anchor="middle" font-size="13.5" font-weight="700" fill="#78350f">F(d, ḋ)?</text>
+
+          <!-- Reject branch downward -->
+          <path d="M512 272 L512 318" stroke="#b91c1c" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#mBlk)"/>
+          <text x="524" y="300" font-size="12" font-weight="700" fill="#b91c1c">No</text>
+          <rect x="442" y="322" width="140" height="36" rx="6" fill="#fee2e2" stroke="#b91c1c" stroke-dasharray="4 3"/>
+          <text x="512" y="344" text-anchor="middle" font-size="12" font-weight="700" fill="#b91c1c">Ignore Bystanders</text>
+
+          <!-- Pass branch right -->
+          <path d="M576 198 L610 198" stroke="#0b6e68" stroke-width="2.8" class="flow" marker-end="url(#mTeal)"/>
+          <text x="592" y="186" text-anchor="middle" font-size="12" font-weight="700" fill="#0b6e68">Yes</text>
+
+          <!-- 4. Active-Human Masking (Highlighted) -->
+          <rect x="614" y="80" width="174" height="236" rx="10" fill="#e6f5f3" stroke="#0b6e68" stroke-width="2.6"/>
+          <text x="701" y="104" text-anchor="middle" font-size="14" font-weight="700" fill="#0b6e68">4. Active Mask</text>
+          <image href="slides_assets/paper/concatenated_mask_no_image.png" x="622" y="116" width="158" height="146" preserveAspectRatio="xMidYMid meet"/>
+          <text x="701" y="282" text-anchor="middle" font-size="12.5" font-weight="700" fill="#065f5b">Crop target &amp; black out</text>
+          <text x="701" y="299" text-anchor="middle" font-size="12.5" font-weight="700" fill="#065f5b">background passersby</text>
+
+          <path d="M790 198 L818 198" stroke="#333" stroke-width="2.6" class="flow" marker-end="url(#mBlk)"/>
+
+          <!-- 5. BlazePose Extraction -->
+          <rect x="822" y="88" width="150" height="220" rx="10" fill="#f8fafc" stroke="#334155" stroke-width="2"/>
+          <text x="897" y="112" text-anchor="middle" font-size="14" font-weight="700" fill="#0f2334">5. BlazePose</text>
+          <image href="slides_assets/image10.png" x="832" y="124" width="130" height="132" preserveAspectRatio="xMidYMid meet"/>
+          <text x="897" y="276" text-anchor="middle" font-size="12.5" fill="#334155">15 upper-body</text>
+          <text x="897" y="294" text-anchor="middle" font-size="12.5" fill="#334155">3D landmarks</text>
+
+          <path d="M974 198 L1000 198" stroke="#b45309" stroke-width="2.6" class="flow" marker-end="url(#mAmber)"/>
+
+          <!-- 6. Clean 3D Pose Output z_H -->
+          <rect x="1004" y="88" width="150" height="220" rx="10" fill="#fef9e7" stroke="#b45309" stroke-width="2.2"/>
+          <text x="1079" y="112" text-anchor="middle" font-size="14" font-weight="700" fill="#b45309">6. Output ẑ_H</text>
+          <image href="slides_assets/image12.png" x="1012" y="124" width="134" height="132" preserveAspectRatio="xMidYMid meet"/>
+          <text x="1079" y="276" text-anchor="middle" font-size="12.5" font-weight="700" fill="#78350f">Clean 45-ch</text>
+          <text x="1079" y="294" text-anchor="middle" font-size="12.5" font-weight="700" fill="#78350f">pose stream →</text>
+        </svg>
+      </div>
+    
+      </div>
+    </section>
+
+    <!-- SLIDE 12: Robustness to Bystander Interference -->
+    <section data-slide-num="12" data-title="Robustness to Bystander Interference">
+      <div class="slide-inner">
+        <div class="top-accent"></div>
+      <div class="head-with-map">
+        <div class="s-head"><div class="s-kicker">5.2 · Vision-Based Intent (𝒱<sub>H</sub>)</div><h2 class="s-title">Active-Human Masking vs. Bystander Interference</h2></div>
+        <div class="mini-map" data-focus="pose" onclick="goTo(8)" title="Callback to Overall Pipeline (Slide 8)"></div>
+      </div>
+      <div class="cb-bar">
+        <span><strong style="color:var(--amber);">↩ Overall Pipeline Callback:</strong> Yellow Branch (𝒱<sub>H</sub> · Module 1 Result) &nbsp;·&nbsp; Masking raises accuracy <strong>51.4% → 96.2%</strong></span>
+        <div class="cb-steps">
+          <span class="cb-pill" onclick="goTo(11)">Pipeline</span>
+          <span class="cb-pill on">Bystander Eval</span>
+        </div>
+      </div>
+      <div class="two-col">
+        <div style="display:flex; flex-direction:column; gap:10px; height:100%; justify-content:center;">
+          <div><div class="cap" style="color:var(--red); font-weight:700;">Without Masking (Pose Jumps to Bystander)</div><video src="slides_assets/demo_pose_nomask.mp4" data-autoplay controls loop muted playsinline style="width:100%; max-height:195px;"></video></div>
+          <div><div class="cap" style="color:var(--teal); font-weight:700;">With Active-Human Masking (Locked on Target)</div><video src="slides_assets/demo_pose_mask.mp4" data-autoplay controls loop muted playsinline style="width:100%; max-height:195px;"></video></div>
+        </div>
+        <div class="media-wrap">
+          <img src="slides_assets/paper/mask_ablation_curve.png" style="max-height:340px;" alt="Keypoint deviation curve"/>
+          <div class="cap"><strong>Table 3 Overall Acc.:</strong> No sel. 51.4% · Kalman 68.1% · Wiener 71.9% · <strong>Ours 96.2%</strong></div>
+        </div>
+      </div>
+    
+      </div>
+    </section>
+
+    <!-- SLIDE 13: Action Prediction (1/3): DLinear Motion Forecasting -->
+    <section data-slide-num="13" data-title="Action Prediction (1/3): DLinear Motion Forecasting">
+      <div class="slide-inner">
+        <div class="top-accent"></div>
+      <div class="head-with-map">
+        <div class="s-head"><div class="s-kicker">5.2 · Physical Action Prediction (𝒱<sub>H</sub> · Module 2)</div><h2 class="s-title">Motion Forecasting via DLinear (5 → 5 Frames)</h2></div>
+        <div class="mini-map" data-focus="action" onclick="goTo(8)" title="Callback to Overall Pipeline (Slide 8)"></div>
+      </div>
+      <div class="cb-bar">
+        <span><strong style="color:var(--amber);">↩ Overall Pipeline Callback:</strong> Yellow Branch (𝒱<sub>H</sub> · <strong>Human Physical Action Prediction</strong>) &nbsp;·&nbsp; Input <em>ẑ<sub>H</sub></em> → Output <em>â<sub>Hp</sub></em></span>
+        <div class="cb-steps">
+          <span class="cb-pill on" onclick="goTo(13)">① Forecast</span>
+          <span class="cb-pill" onclick="goTo(14)">② Adapt</span>
+          <span class="cb-pill" onclick="goTo(15)">③ Restrictions</span>
+        </div>
+      </div>
+      <div style="display:grid; grid-template-columns:1.45fr 0.85fr; gap:20px; flex:1; min-height:0; align-items:stretch;">
+        <!-- Left: Bigger Decomposition Linear Method -->
+        <div class="card-soft" style="display:flex; flex-direction:column; gap:12px; height:100%; justify-content:space-between; padding:14px 18px;">
+          <strong style="font-size:17px; color:var(--navy);">1. Decomposition Linear Model (45 Channels = 15 Landmarks × 3D)</strong>
+          <div style="display:grid; grid-template-columns:1fr auto 1.35fr auto 1fr; align-items:center; gap:8px; text-align:center; flex:1;">
+            <div><div class="cap" style="font-size:13px; font-weight:700;">5 Observed Frames</div><img src="slides_assets/image21.png" style="width:100%; max-height:165px; object-fit:contain;"/></div>
+            <span style="font-size:20px; font-weight:700; color:var(--blue);">→</span>
+            <div style="display:flex; flex-direction:column; gap:8px;">
+              <div><div class="cap" style="font-size:12.5px; font-weight:700;">Seasonal + Linear Layer</div><img src="slides_assets/image22.png" style="width:100%; max-height:92px; object-fit:contain;"/></div>
+              <div><div class="cap" style="font-size:12.5px; font-weight:700;">Trend + Linear Layer</div><img src="slides_assets/image23.png" style="width:100%; max-height:92px; object-fit:contain;"/></div>
+            </div>
+            <span style="font-size:20px; font-weight:700; color:var(--amber);">→</span>
+            <div><div class="cap" style="font-size:13px; font-weight:700; color:var(--amber);">+5 Predicted Frames</div><img src="slides_assets/image25.png" style="width:100%; max-height:165px; object-fit:contain;"/></div>
+          </div>
+          <div style="background:#eff6ff; border:1px solid #93c5fd; padding:10px 14px; border-radius:6px; text-align:center; font-size:14.5px; line-height:1.35;">
+            <strong>Concatenate (5 Observed + 5 Forecast = 10 Frames)</strong> → Linear Action Classifier:<br/>
+            <em>Get Connectors &nbsp;·&nbsp; Get Screws &nbsp;·&nbsp; Get Wheels &nbsp;·&nbsp; No Action</em>
+          </div>
+        </div>
+
+        <!-- Right: Slightly Smaller Live 5->5 Reach Animation -->
+        <div class="card-soft" style="display:flex; flex-direction:column; gap:6px; height:100%; padding:12px 14px;">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <strong style="font-size:14px;">2. 5→5 Reach Forecast Animation</strong>
+            <button class="q-btn" onclick="startDLinearAnim()">↻ Replay</button>
+          </div>
+          <canvas id="cv-dlinear" width="440" height="260" style="width:100%; flex:1; background:#fff; border:1px solid #cbd5e1; border-radius:4px;"></canvas>
+          <div class="cap" style="font-size:12.5px;">Forecasting 5 frames ahead anticipates reaches early</div>
+        </div>
+      </div>
+    
+      </div>
+    </section>
+
+    <!-- SLIDE 14: Action Prediction (2/3): Online Adaptation -->
+    <section data-slide-num="14" data-title="Action Prediction (2/3): Online Adaptation">
+      <div class="slide-inner">
+        <div class="top-accent"></div>
+      <div class="head-with-map">
+        <div class="s-head"><div class="s-kicker">5.2 · Physical Action Prediction (𝒱<sub>H</sub> · Adaptive Loop)</div><h2 class="s-title">Online Adaptation for Unseen Users (Table 5)</h2></div>
+        <div class="mini-map" data-focus="adapt" onclick="goTo(8)" title="Callback to Overall Pipeline (Slide 8)"></div>
+      </div>
+      <div class="cb-bar">
+        <span><strong style="color:var(--amber);">↩ Overall Pipeline Callback:</strong> Yellow Branch (𝒱<sub>H</sub> · <strong>Online Adaptation Loop</strong> under Action Prediction)</span>
+        <div class="cb-steps">
+          <span class="cb-pill" onclick="goTo(13)">① Forecast</span>
+          <span class="cb-pill on" onclick="goTo(14)">② Adapt</span>
+          <span class="cb-pill" onclick="goTo(15)">③ Restrictions</span>
+        </div>
+      </div>
+      <div style="display:grid; grid-template-columns:1.38fr 0.92fr; gap:22px; flex:1; min-height:0; align-items:stretch;">
+        <!-- Left: Bigger Method Explanation & Table 5 -->
+        <div style="display:flex; flex-direction:column; gap:12px; justify-content:center;">
+          <div class="card-soft" style="border-left:4px solid var(--amber); padding:10px 14px;">
+            <strong style="font-size:15.5px; color:var(--amber);">Online Self-Supervised Update Mechanism</strong>
+            <div style="font-family:'Times New Roman', serif; font-size:19px; margin-top:4px; color:#111;">
+              θ<sub>DLinear</sub> ← θ<sub>DLinear</sub> − η · ∇<sub>θ</sub> ‖ ẑ<sub>pred</sub><sup>t:t+5</sup> − z<sub>obs</sub><sup>t:t+5</sup> ‖<sub>2</sub><sup>2</sup>
+              <span style="font-family:Arial,sans-serif; font-size:13px; color:#475569;">(Classifier weights stay frozen)</span>
+            </div>
+          </div>
+          <ul class="acad" style="gap:8px;">
+            <li style="font-size:20px;"><strong>Zero manual labels needed:</strong> 5 frames later, newly observed poses supervise past forecasts</li>
+            <li style="font-size:20px;"><strong>Personalized trajectory fit:</strong> adapts rapidly to new users' arm speeds &amp; reach angles</li>
+          </ul>
+          <table class="acad" style="font-size:15px;">
+            <thead><tr><th>Table 5 (Unseen Users)</th><th>w/o Adapt.</th><th>with Adapt.</th></tr></thead>
+            <tbody>
+              <tr><td>Action Accuracy</td><td>0.9617</td><td><strong>0.9626</strong></td></tr>
+              <tr class="last hi"><td>Pose MSE</td><td>1.2574</td><td><strong>1.017 (-19.1%)</strong></td></tr>
+            </tbody>
+          </table>
+          <div class="card-soft" style="font-size:13.5px; padding:8px 14px; border-left:4px solid var(--navy);">
+            Train: 3,003 trajectories (2 users) &nbsp;→&nbsp; Test: 2,088 trajectories (4 users, including unseen)
+          </div>
+        </div>
+
+        <!-- Right: Slightly Smaller Animated Adaptation Canvas -->
+        <div class="card-soft" style="display:flex; flex-direction:column; gap:6px; height:100%; padding:12px 14px;">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <strong style="font-size:14px;">Live Unseen-User Adaptation</strong>
+            <button class="q-btn" onclick="startAdaptAnim()">↻ Replay</button>
+          </div>
+          <canvas id="cv-adapt" width="440" height="255" style="width:100%; flex:1; background:#fff; border:1px solid #cbd5e1; border-radius:4px;"></canvas>
+          <div class="cap" style="font-size:12.5px;">Forecast converges onto the new user's trajectory as L2 updates run</div>
+        </div>
+      </div>
+    
+      </div>
+    </section>
+
+    <!-- SLIDE 15: Action Prediction (3/3): Sensitivity-Aware Restrictions -->
+    <section data-slide-num="15" data-title="Action Prediction (3/3): Sensitivity-Aware Restrictions">
+      <div class="slide-inner">
+        <div class="top-accent"></div>
+      <div class="head-with-map">
+        <div class="s-head"><div class="s-kicker">5.2 · Physical Action Prediction (𝒱<sub>H</sub> · Output Gate)</div><h2 class="s-title">Sensitivity-Aware Restrictions: Confidence &amp; Workspace</h2></div>
+        <div class="mini-map" data-focus="gate" onclick="goTo(8)" title="Callback to Overall Pipeline (Slide 8)"></div>
+      </div>
+      <div class="cb-bar">
+        <span><strong style="color:var(--amber);">↩ Overall Pipeline Callback:</strong> Yellow Branch (𝒱<sub>H</sub> · <strong>Action Prediction Output Gate</strong>) → Safe Action <em>â<sub>Hp</sub></em></span>
+        <div class="cb-steps">
+          <span class="cb-pill" onclick="goTo(13)">① Forecast</span>
+          <span class="cb-pill" onclick="goTo(14)">② Adapt</span>
+          <span class="cb-pill on" onclick="goTo(15)">③ Restrictions</span>
+        </div>
+      </div>
+      <div class="two-col">
+        <!-- Left: Confidence Restriction Illustration -->
+        <div class="card-soft" style="display:flex; flex-direction:column; gap:10px; height:100%;">
+          <strong style="font-size:17px; color:var(--blue);">1. Confidence Restriction (p ≥ 0.6)</strong>
+          <svg viewBox="0 0 460 250" style="width:100%; flex:1; background:#fff; border:1px solid #e2e8f0; border-radius:4px;">
+            <line x1="55" y1="205" x2="430" y2="205" stroke="#333" stroke-width="1.5"/>
+            <!-- Threshold line at p=0.6 -->
+            <line x1="55" y1="95" x2="430" y2="95" stroke="#dc2626" stroke-width="2" stroke-dasharray="6 4"/>
+            <text x="355" y="86" font-size="13" font-weight="700" fill="#dc2626">Threshold p = 0.60</text>
+            <!-- High confidence -->
+            <rect x="95" y="46" width="80" height="159" fill="#0b6e68"/><text x="135" y="38" text-anchor="middle" font-size="13" font-weight="700" fill="#0b6e68">p = 0.88 ✓</text>
+            <text x="135" y="226" text-anchor="middle" font-size="13" font-weight="700">Trigger Action</text>
+            <!-- Low confidence -->
+            <rect x="255" y="130" width="80" height="75" fill="#94a3b8"/><text x="295" y="122" text-anchor="middle" font-size="13" font-weight="700" fill="#b91c1c">p = 0.42 ✗</text>
+            <text x="295" y="226" text-anchor="middle" font-size="13" font-weight="700" fill="#b91c1c">Gate → No Action</text>
+          </svg>
+          <span style="font-size:14px; color:#334155;">Low-confidence guesses are withheld as <strong>No Action</strong> instead of triggering wrong robot motion.</span>
+        </div>
+
+        <!-- Right: Workspace Boundary Restriction Illustration -->
+        <div class="card-soft" style="display:flex; flex-direction:column; gap:10px; height:100%;">
+          <strong style="font-size:17px; color:var(--teal);">2. Workspace Boundary Restriction (Top-Down Table)</strong>
+          <svg viewBox="0 0 460 250" style="width:100%; flex:1; background:#fff; border:1px solid #e2e8f0; border-radius:4px;">
+            <!-- Table -->
+            <rect x="40" y="30" width="380" height="185" rx="8" fill="#f1f5f9" stroke="#475569" stroke-width="2"/>
+            <text x="230" y="52" text-anchor="middle" font-size="13" font-weight="700" fill="#334155">Assembly Worktable</text>
+            <!-- Action Zones -->
+            <rect x="56" y="72" width="102" height="118" rx="6" fill="#fef3c7" stroke="#b45309" stroke-width="2" stroke-dasharray="4 3"/>
+            <text x="107" y="96" text-anchor="middle" font-size="12" font-weight="700" fill="#b45309">Connectors</text>
+            <text x="107" y="112" text-anchor="middle" font-size="12" font-weight="700" fill="#b45309">Zone</text>
+
+            <rect x="302" y="72" width="102" height="55" rx="6" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2" stroke-dasharray="4 3"/>
+            <text x="353" y="104" text-anchor="middle" font-size="12" font-weight="700" fill="#1d4ed8">Screws Zone</text>
+
+            <rect x="302" y="135" width="102" height="55" rx="6" fill="#dcfce7" stroke="#0b6e68" stroke-width="2" stroke-dasharray="4 3"/>
+            <text x="353" y="167" text-anchor="middle" font-size="12" font-weight="700" fill="#0b6e68">Wheels Zone</text>
+
+            <!-- Hand trajectories -->
+            <circle cx="230" cy="145" r="8" fill="#111"/><text x="230" y="172" text-anchor="middle" font-size="11.5" font-weight="700">Hand</text>
+            <path d="M222 142 Q170 135 122 145" stroke="#0b6e68" stroke-width="3" fill="none" class="flow" marker-end="url(#mTeal)"/>
+            <text x="168" y="128" font-size="11" font-weight="700" fill="#0b6e68">Inside ✓</text>
+
+            <path d="M230 137 Q230 95 230 78" stroke="#b91c1c" stroke-width="2.5" fill="none" stroke-dasharray="4 3"/>
+            <text x="230" y="72" text-anchor="middle" font-size="11" font-weight="700" fill="#b91c1c">Outside Zone → No Action ✗</text>
+          </svg>
+          <span style="font-size:14px; color:#334155;">Predicted hand trajectory must enter the matching part zone to trigger assistance.</span>
+        </div>
+      </div>
+    
+      </div>
+    </section>
+
+    <!-- SLIDE 16: Sensitivity-Aware Results & Videos -->
+    <section data-slide-num="16" data-title="Sensitivity-Aware Results & Videos">
+      <div class="slide-inner">
+        <div class="top-accent"></div>
+      <div class="head-with-map">
+        <div class="s-head"><div class="s-kicker">5.2 · Physical Action Prediction (𝒱<sub>H</sub> · Eval)</div><h2 class="s-title">Sensitivity-Aware Restrictions: 0.160 → 0.031 Error</h2></div>
+        <div class="mini-map" data-focus="gate" onclick="goTo(8)" title="Callback to Overall Pipeline (Slide 8)"></div>
+      </div>
+      <div class="cb-bar">
+        <span><strong style="color:var(--amber);">↩ Overall Pipeline Callback:</strong> Yellow Branch (𝒱<sub>H</sub> · Safety Gate Evaluation) &nbsp;·&nbsp; Idle false triggers <strong>10.5% → 5.6%</strong></span>
+        <div class="cb-steps">
+          <span class="cb-pill" onclick="goTo(15)">Gating Design</span>
+          <span class="cb-pill on">Robot Eval</span>
+        </div>
+      </div>
+      <div class="two-col">
+        <div style="display:flex; flex-direction:column; gap:10px; height:100%; justify-content:center;">
+          <div><div class="cap" style="color:var(--red); font-weight:700;">Without Restriction (False Trigger Outside Zone)</div><video src="slides_assets/demo_area_norestrict.mp4" data-autoplay controls loop muted playsinline style="width:100%; max-height:190px;"></video></div>
+          <div><div class="cap" style="color:var(--teal); font-weight:700;">With Workspace + Confidence Restriction</div><video src="slides_assets/demo_area_restrict.mp4" data-autoplay controls loop muted playsinline style="width:100%; max-height:190px;"></video></div>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:10px; height:100%; justify-content:center;">
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+            <img src="slides_assets/paper/cm_no_restrict_test_self.png" style="width:100%;" alt="Unrestricted"/>
+            <img src="slides_assets/paper/cm_ood_restrict_test_self.png" style="width:100%;" alt="Restricted"/>
+          </div>
+          <img src="slides_assets/paper/error_rate_diff_restrictions.jpg" style="max-height:220px; object-fit:contain;" alt="Error bars"/>
+        </div>
+      </div>
+    
+      </div>
+    </section>
+
+    <!-- SLIDE 17: Speech Recognition & Priority Fusion -->
+    <section data-slide-num="17" data-title="Speech Recognition & Priority Fusion">
+      <div class="slide-inner">
+        <div class="top-accent"></div>
+      <div class="head-with-map">
+        <div class="s-head"><div class="s-kicker">5.3 · Speech (<em>O<sub>A</sub></em>), Plan Fusion &amp; Robot Policy (&#x1D4B1;<sub>R</sub>)</div><h2 class="s-title">Audio Recognition &amp; Priority-Based Assistance Fusion</h2></div>
+        <div class="mini-map" data-focus="fusion" onclick="goTo(8)" title="Callback to Overall Pipeline (Slide 8)"></div>
+      </div>
+      <div class="cb-bar">
+        <span><strong style="color:var(--teal);">↩ Overall Pipeline Callback:</strong> Audio (<math><msubsup><mi>O</mi><mi>A</mi><mi>t</mi></msubsup></math>) + Progress (&#x1D4B1;<sub>A</sub>) + Action (&#x1D4B1;<sub>H</sub>) → <strong>Plan Prediction</strong> → <strong>Robot Controller (&#x1D4B1;<sub>R</sub>)</strong></span>
+      </div>
+      <div class="two-col" style="align-items:center;">
+        <div style="display:flex; flex-direction:column; gap:12px;">
+          <div class="eq-row" style="grid-template-columns:1fr; border-left-color:var(--teal); padding:10px 14px;">
+            <div style="font-size:12.5px; font-weight:700; color:var(--teal); margin-bottom:3px; font-family:Arial,sans-serif;">Joint Progress + Intent Assistance Policy</div>
+            <math display="block" class="eq-mml">
+              <msubsup><mover accent="true"><mi>x</mi><mo>^</mo></mover><mi>H</mi><mi>t</mi></msubsup><mo>=</mo>
+              <msub><mi>F</mi><mi mathvariant="normal">plan</mi></msub><mo>(</mo>
+              <msup><mover accent="true"><mi mathvariant="bold">s</mi><mo>^</mo></mover><mi>t</mi></msup><mo>,</mo>
+              <msubsup><mover accent="true"><mi>p</mi><mo>^</mo></mover><mi>next</mi><mi>t</mi></msubsup><mo>,</mo>
+              <msubsup><mover accent="true"><mi>a</mi><mo>^</mo></mover><msub><mi>H</mi><mi>p</mi></msub><mi>t</mi></msubsup><mo>,</mo>
+              <msubsup><mover accent="true"><mi>a</mi><mo>^</mo></mover><msub><mi>H</mi><mi>s</mi></msub><mi>t</mi></msubsup><mo>)</mo><mo>,</mo>
+              <mspace width="1.2em"/>
+              <msubsup><mi>a</mi><mi>R</mi><mi>t</mi></msubsup><mo>=</mo>
+              <msub><mi>&pi;</mi><mi>R</mi></msub><mo>(</mo><msubsup><mover accent="true"><mi>x</mi><mo>^</mo></mover><mi>H</mi><mi>t</mi></msubsup><mo>)</mo>
+            </math>
+          </div>
+          <ul class="acad">
+            <li><strong>Audio Module (<math><msubsup><mi>O</mi><mi>A</mi><mi>t</mi></msubsup></math>):</strong> VAD + DeepSpeech
+              <ul>
+                <li>Commands: <em>&ldquo;short&rdquo;, &ldquo;long&rdquo;, &ldquo;spin&rdquo;, &ldquo;lift&rdquo;, &ldquo;stop&rdquo;</em></li>
+                <li>Resolves branch ambiguity or triggers immediate stop</li>
+              </ul>
+            </li>
+            <li><strong>Robot Controller (&pi;<sub>R</sub>):</strong>
+              <ul>
+                <li>Eye-in-hand camera updates tube grasp online</li>
+                <li>Maps plan <math><msubsup><mover accent="true"><mi>x</mi><mo>^</mo></mover><mi>H</mi><mi>t</mi></msubsup></math> to deliver, rotate, lift, or stop</li>
+              </ul>
+            </li>
+          </ul>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <div style="background:#0f2334; color:#ffffff; border-radius:6px; padding:7px 12px; font-family:Arial,sans-serif; font-size:13.5px; font-weight:700; display:flex; justify-content:space-between; align-items:center;">
+            <span>Priority Rule in <math style="color:#5eead4;"><msub><mi>F</mi><mi mathvariant="normal">plan</mi></msub></math></span>
+            <span style="color:#5eead4;">&#x2460; Speech &gt; &#x2461; Action &gt; &#x2462; Progress</span>
+          </div>
+
+          <div class="prio" style="border-color:#6d28d9; background:#f5f3ff; text-align:left; padding:10px 14px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+              <div class="prio-h" style="color:#6d28d9; font-size:16.5px;">&#x2460; Priority 1 · Speech Command <math><msubsup><mover accent="true"><mi>a</mi><mo>^</mo></mover><msub><mi>H</mi><mi>s</mi></msub><mi>t</mi></msubsup></math></div>
+              <span style="background:#6d28d9; color:#fff; font-size:11px; font-weight:700; padding:2px 8px; border-radius:999px; white-space:nowrap;">OVERRIDES ALL</span>
+            </div>
+            <div class="prio-b" style="font-size:14px; margin-top:4px;"><strong>If heard:</strong> executes immediately, bypassing Vision &amp; Progress (e.g., <em>&ldquo;long&rdquo;</em> overrides short prior; <em>&ldquo;stop&rdquo;</em> halts robot).</div>
+          </div>
+
+          <div style="text-align:center; font-size:12px; font-weight:700; color:#64748b; line-height:1;">&#x25BC; &nbsp;Else, when no speech is detected&nbsp; &#x25BC;</div>
+
+          <div class="prio" style="border-color:#b45309; background:#fef9e7; text-align:left; padding:10px 14px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+              <div class="prio-h" style="color:#b45309; font-size:16.5px;">&#x2461; Priority 2 · Physical Action <math><msubsup><mover accent="true"><mi>a</mi><mo>^</mo></mover><msub><mi>H</mi><mi>p</mi></msub><mi>t</mi></msubsup></math></div>
+              <span style="background:#b45309; color:#fff; font-size:11px; font-weight:700; padding:2px 8px; border-radius:999px; white-space:nowrap;">TRIGGERS TIMING</span>
+            </div>
+            <div class="prio-b" style="font-size:14px; margin-top:4px;"><strong>Triggers &ldquo;when&rdquo; &amp; operation:</strong> Connectors &#x2192; deliver tube; Screws &#x2192; rotate/hold; Wheels &#x2192; lift; No Action &#x2192; wait.</div>
+          </div>
+
+          <div style="text-align:center; font-size:12px; font-weight:700; color:#64748b; line-height:1;">&#x2229; &nbsp;Intersected with valid build stage&nbsp; &#x2229;</div>
+
+          <div class="prio" style="border-color:#1d4ed8; background:#eff6ff; text-align:left; padding:10px 14px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+              <div class="prio-h" style="color:#1d4ed8; font-size:16.5px;">&#x2462; Priority 3 · Progress &amp; Next Step <math><msup><mover accent="true"><mi mathvariant="bold">s</mi><mo>^</mo></mover><mi>t</mi></msup><mo>,</mo><msubsup><mover accent="true"><mi>p</mi><mo>^</mo></mover><mi>next</mi><mi>t</mi></msubsup></math></div>
+              <span style="background:#1d4ed8; color:#fff; font-size:11px; font-weight:700; padding:2px 8px; border-radius:999px; white-space:nowrap;">FILTERS VALID PARTS</span>
+            </div>
+            <div class="prio-b" style="font-size:14px; margin-top:4px;"><strong>Constrains &ldquo;which part&rdquo;:</strong> Bottom built &#x2192; Short Tube #1; Middle/Top &#x2192; Long Tube #2; blocks Wheels prematurely.</div>
+          </div>
+        </div>
+      </div>
+    
+      </div>
+    </section>
+
+    <!-- SLIDE 18: Experiments Design: 720-Trial User Study -->
+    <section data-slide-num="18" data-title="Experiments Design: 720-Trial User Study">
+      <div class="slide-inner">
+        <div class="top-accent"></div>
+      <div class="s-head full"><div class="s-kicker">6 · Experiments Design</div><h2 class="s-title">User Study: Ablating Two Parts of Our Pipeline (720 Trials)</h2></div>
+      <div style="flex:1; min-height:0; display:flex; flex-direction:column; gap:10px;">
+        <!-- TOP: Overall pipeline callback with the two ablated factors highlighted -->
+        <div class="card-soft" style="padding:6px 12px 4px; cursor:pointer;" onclick="goTo(8)" title="Callback to Overall Pipeline (Slide 8)">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <strong style="font-size:13.5px; color:var(--navy);">↩ Overall Pipeline (Slide 8): which parts the study switches on / off</strong>
+            <span style="font-size:12.5px; color:var(--muted);">10 users × 3 tasks × 6 conditions × 4 repeats = <strong style="color:var(--navy);">720 trials</strong></span>
+          </div>
+          <svg viewBox="0 0 1180 270" style="width:100%; display:block;">
+            <!-- Factor 1 highlight: Multimodal perception -->
+            <rect x="6" y="22" width="590" height="244" rx="10" fill="#ecfdf5" stroke="#0b6e68" stroke-width="2.4" stroke-dasharray="8 5"/>
+            <rect x="6" y="6" width="400" height="28" rx="6" fill="#0b6e68"/>
+            <text x="206" y="26" text-anchor="middle" font-size="15.5" font-weight="700" fill="#fff">① MULTIMODAL: Vision / Audio / Multi</text>
+            <!-- Factor 2 highlight: Plan prediction -->
+            <rect x="640" y="22" width="232" height="244" rx="10" fill="#fdf2f4" stroke="#900020" stroke-width="2.4" stroke-dasharray="8 5"/>
+            <rect x="640" y="6" width="232" height="28" rx="6" fill="#900020"/>
+            <text x="756" y="26" text-anchor="middle" font-size="15.5" font-weight="700" fill="#fff">② PREDICTION: Pre / N-Pre</text>
+
+            <!-- Vision / Audio group labels -->
+            <text x="34" y="122" text-anchor="middle" font-size="14" font-weight="700" fill="#0b6e68" transform="rotate(-90 34 122)">Vision</text>
+            <path d="M48 52 L44 52 L44 192 L48 192" fill="none" stroke="#0b6e68" stroke-width="1.6"/>
+            <text x="34" y="226" text-anchor="middle" font-size="14" font-weight="700" fill="#6d28d9" transform="rotate(-90 34 226)">Audio</text>
+            <path d="M48 204 L44 204 L44 248 L48 248" fill="none" stroke="#6d28d9" stroke-width="1.6"/>
+
+            <!-- Inputs -->
+            <image href="slides_assets/obj_yolo.png" x="56" y="50" width="88" height="56" preserveAspectRatio="xMidYMid slice"/>
+            <text x="100" y="122" text-anchor="middle" font-size="13" font-style="italic">O<tspan baseline-shift="sub" font-size="10">Vo</tspan> parts</text>
+            <image href="slides_assets/fig1_rgb_human.png" x="56" y="130" width="88" height="56" preserveAspectRatio="xMidYMid slice"/>
+            <text x="100" y="200" text-anchor="middle" font-size="13" font-style="italic">O<tspan baseline-shift="sub" font-size="10">Vh</tspan> human</text>
+            <image href="slides_assets/audio_wave.png" x="60" y="208" width="80" height="34"/>
+            <text x="100" y="258" text-anchor="middle" font-size="13" font-style="italic">O<tspan baseline-shift="sub" font-size="10">A</tspan> speech</text>
+
+            <!-- Perception modules -->
+            <path d="M146 78 L196 78" stroke="#1d4ed8" stroke-width="2.2" class="flow" marker-end="url(#mBlue)"/>
+            <rect x="200" y="52" width="158" height="52" rx="7" fill="#b4c7e7" stroke="#1c3052" stroke-width="1.4"/>
+            <text x="279" y="74" text-anchor="middle" font-size="14" font-weight="700">Assembly Status</text>
+            <text x="279" y="93" text-anchor="middle" font-size="14" font-weight="700">Estimation</text>
+            <path d="M358 78 L394 78" stroke="#333" stroke-width="2" marker-end="url(#mBlk)"/>
+            <rect x="398" y="52" width="168" height="52" rx="7" fill="#b4c7e7" stroke="#1c3052" stroke-width="1.4"/>
+            <text x="482" y="74" text-anchor="middle" font-size="14" font-weight="700">Next-Step</text>
+            <text x="482" y="93" text-anchor="middle" font-size="14" font-weight="700">Prediction</text>
+
+            <path d="M146 158 L196 158" stroke="#b45309" stroke-width="2.2" class="flow" marker-end="url(#mAmber)"/>
+            <rect x="200" y="132" width="158" height="52" rx="7" fill="#ffe6a1" stroke="#1c3052" stroke-width="1.4"/>
+            <text x="279" y="154" text-anchor="middle" font-size="14" font-weight="700">Human Pose</text>
+            <text x="279" y="173" text-anchor="middle" font-size="14" font-weight="700">Detection</text>
+            <path d="M358 158 L394 158" stroke="#333" stroke-width="2" marker-end="url(#mBlk)"/>
+            <rect x="398" y="132" width="168" height="52" rx="7" fill="#ffe6a1" stroke="#1c3052" stroke-width="1.4"/>
+            <text x="482" y="154" text-anchor="middle" font-size="14" font-weight="700">Physical Action</text>
+            <text x="482" y="173" text-anchor="middle" font-size="14" font-weight="700">Prediction</text>
+
+            <path d="M146 226 L196 226" stroke="#6d28d9" stroke-width="2.2" class="flow" marker-end="url(#mViolet)"/>
+            <rect x="200" y="204" width="366" height="44" rx="7" fill="#f2eaf9" stroke="#1c3052" stroke-width="1.4"/>
+            <text x="383" y="231" text-anchor="middle" font-size="14" font-weight="700">Speech Action Recognition</text>
+
+            <!-- Into plan prediction -->
+            <path d="M566 78 L700 78 L700 112" fill="none" stroke="#333" stroke-width="2" marker-end="url(#mBlk)"/>
+            <path d="M566 158 L652 158" fill="none" stroke="#333" stroke-width="2" marker-end="url(#mBlk)"/>
+            <path d="M566 226 L700 226 L700 192" fill="none" stroke="#333" stroke-width="2" marker-end="url(#mBlk)"/>
+            <rect x="656" y="116" width="200" height="74" rx="8" fill="#e2f0d9" stroke="#900020" stroke-width="2.6"/>
+            <text x="756" y="146" text-anchor="middle" font-size="15.5" font-weight="700">Assistance Plan</text>
+            <text x="756" y="168" text-anchor="middle" font-size="15.5" font-weight="700">Prediction F<tspan baseline-shift="sub" font-size="11">plan</tspan></text>
+            <text x="756" y="64" text-anchor="middle" font-size="13" fill="#0b6e68" font-weight="700">Pre: adapts to the human's order</text>
+            <text x="756" y="252" text-anchor="middle" font-size="13" fill="#900020" font-weight="700">N-Pre: fixed assembly sequence</text>
+
+            <!-- Robot -->
+            <path d="M856 153 L914 153" stroke="#333" stroke-width="2.2" class="flow" marker-end="url(#mBlk)"/>
+            <rect x="918" y="120" width="150" height="66" rx="8" fill="#f9d8c1" stroke="#1c3052" stroke-width="1.4"/>
+            <text x="993" y="149" text-anchor="middle" font-size="14.5" font-weight="700">Robot Motion</text>
+            <text x="993" y="168" text-anchor="middle" font-size="14.5" font-weight="700">Controller</text>
+            <path d="M1068 153 L1096 153" stroke="#333" stroke-width="2.2" marker-end="url(#mBlk)"/>
+            <image href="slides_assets/kinova_arm.png" x="1100" y="112" width="68" height="80"/>
+          </svg>
+        </div>
+
+        <!-- BOTTOM: 2x3 conditions + 3 subtasks -->
+        <div style="display:grid; grid-template-columns:0.92fr 1.08fr; gap:18px; flex:1; min-height:0; align-items:center;">
+          <table class="acad" style="font-size:18px;">
+            <thead><tr><th style="color:#900020;">② Plan \ ① Perception</th><th style="color:#0b6e68;">Vision</th><th style="color:#0b6e68;">Audio</th><th style="color:#0b6e68;">Multi</th></tr></thead>
+            <tbody>
+              <tr><td style="color:#900020;"><strong>N-Pre</strong></td><td>✓</td><td>✓</td><td>✓</td></tr>
+              <tr class="last hi"><td style="color:#900020;"><strong>Pre</strong></td><td>✓</td><td>✓</td><td>Ours ★</td></tr>
+            </tbody>
+          </table>
+          <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:10px;">
+            <div class="card-soft" style="padding:6px 8px; text-align:center; border-top:4px solid var(--coral);">
+              <img src="slides_assets/stage_bottom.png" style="height:96px; object-fit:contain;" alt="Task 1"/>
+              <div style="font-size:14.5px; font-weight:700; color:var(--coral);">Task 1 · Bottom</div>
+              <div style="font-size:12.5px; color:#334155;">Fixed order</div>
+            </div>
+            <div class="card-soft" style="padding:6px 8px; text-align:center; border-top:4px solid var(--amber);">
+              <div style="display:flex; justify-content:center; align-items:center; gap:4px;">
+                <img src="slides_assets/stage_middle.png" style="height:96px; width:72px; object-fit:contain;" alt="Middle"/>
+                <span style="font-weight:700; color:var(--amber);">⇅</span>
+                <img src="slides_assets/stage_top.png" style="height:96px; width:72px; object-fit:contain;" alt="Top"/>
+              </div>
+              <div style="font-size:14.5px; font-weight:700; color:var(--amber);">Task 2 · Middle &amp; Top</div>
+              <div style="font-size:12.5px; color:#334155;">Flexible order</div>
+            </div>
+            <div class="card-soft" style="padding:6px 8px; text-align:center; border-top:4px solid var(--blue);">
+              <img src="slides_assets/stage_wheels.png" style="height:96px; object-fit:contain;" alt="Task 3"/>
+              <div style="font-size:14.5px; font-weight:700; color:var(--blue);">Task 3 · Wheels</div>
+              <div style="font-size:12.5px; color:#334155;">Robot lifts &amp; rotates</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    
+      </div>
+    </section>
+
+    <!-- SLIDE 19: Results: Assistance-Plan Accuracy -->
+    <section data-slide-num="19" data-title="Results: Assistance-Plan Accuracy">
+      <div class="slide-inner">
+        <div class="top-accent"></div>
+      <div class="s-head full"><div class="s-kicker">7 · Results (1/4)</div><h2 class="s-title">Assistance-Plan Prediction Accuracy Reaches 93.3% (Table 6)</h2></div>
+      <div class="col-wide-l" style="align-items:center;">
+        <div class="media-wrap" style="gap:8px;">
+          <svg viewBox="0 0 560 310" style="width:100%; max-height:365px;">
+            <line x1="60" y1="265" x2="520" y2="265" stroke="#333" stroke-width="1.5"/>
+            <line x1="60" y1="155" x2="520" y2="155" stroke="#e2e8f0" stroke-dasharray="4 4"/>
+            <line x1="60" y1="45" x2="520" y2="45" stroke="#e2e8f0" stroke-dasharray="4 4"/>
+            <text x="50" y="269" text-anchor="end" font-size="13">0%</text><text x="50" y="159" text-anchor="end" font-size="13">50%</text><text x="50" y="49" text-anchor="end" font-size="13">100%</text>
+            <rect x="130" y="10" width="14" height="14" fill="#94a3b8"/><text x="150" y="22" font-size="14">N-Pre (Fixed Seq.)</text>
+            <rect x="330" y="10" width="14" height="14" fill="#0b6e68"/><text x="350" y="22" font-size="14" font-weight="700" fill="#0b6e68">Pre (Plan Pred.)</text>
+            <rect class="bar-grow" x="95" y="210" width="46" height="55" fill="#94a3b8"/><text x="118" y="202" text-anchor="middle" font-size="13">25.0%</text>
+            <rect class="bar-grow" x="149" y="153" width="46" height="112" fill="#1d4ed8"/><text x="172" y="145" text-anchor="middle" font-size="13">50.8%</text>
+            <text x="145" y="292" text-anchor="middle" font-size="15">Vision</text>
+            <rect class="bar-grow" x="242" y="104" width="46" height="161" fill="#94a3b8"/><text x="265" y="96" text-anchor="middle" font-size="13">73.3%</text>
+            <rect class="bar-grow" x="296" y="95" width="46" height="170" fill="#6d28d9"/><text x="319" y="87" text-anchor="middle" font-size="13">77.5%</text>
+            <text x="292" y="292" text-anchor="middle" font-size="15">Audio</text>
+            <rect class="bar-grow" x="389" y="98" width="46" height="167" fill="#94a3b8"/><text x="412" y="90" text-anchor="middle" font-size="13">75.8%</text>
+            <rect class="bar-grow" x="443" y="60" width="48" height="205" fill="#0b6e68"/><text x="467" y="52" text-anchor="middle" font-size="15" font-weight="700" fill="#0b6e68">93.3%</text>
+            <text x="440" y="292" text-anchor="middle" font-size="15" font-weight="700">Multi</text>
+          </svg>
+          <div class="fig-note"><strong>Table 6</strong> · How often the robot picks the right assistance.</div>
+        </div>
+        <div class="res-card">
+          <div class="res-num">93.3%</div>
+          <div class="res-lbl">correct assistance plans with <strong>Pre + Multi</strong></div>
+          <ul class="res-list">
+            <li>Prediction: <strong>+47.5%</strong></li>
+            <li>Multimodal: <strong>+27.9%</strong></li>
+            <li>Vision alone: only 50.8%</li>
+          </ul>
+        </div>
+      </div>
+    
+      </div>
+    </section>
+
+    <!-- SLIDE 20: Results: Task Success Rate -->
+    <section data-slide-num="20" data-title="Results: Task Success Rate">
+      <div class="slide-inner">
+        <div class="top-accent"></div>
+      <div class="s-head full"><div class="s-kicker">7 · Results (2/4)</div><h2 class="s-title">91.8% Task Success — 96.3% on Flexible Task 2 (Table 1)</h2></div>
+      <div class="col-wide-l" style="align-items:center;">
+        <div class="media-wrap" style="gap:8px;">
+          <svg viewBox="0 0 540 315" style="width:100%; max-height:365px;">
+            <rect x="422" y="34" width="102" height="232" fill="#e6f5f3"/>
+            <line x1="50" y1="260" x2="524" y2="260" stroke="#333" stroke-width="1.5"/>
+            <text x="42" y="264" text-anchor="end" font-size="12">0%</text><text x="42" y="154" text-anchor="end" font-size="12">50%</text><text x="42" y="44" text-anchor="end" font-size="12">100%</text>
+            <rect x="90" y="8" width="12" height="12" fill="#60a5fa"/><text x="107" y="19" font-size="13">Task 1</text>
+            <rect x="190" y="8" width="12" height="12" fill="#0b6e68"/><text x="207" y="19" font-size="13" font-weight="700" fill="#0b6e68">Task 2 (Flexible)</text>
+            <rect x="355" y="8" width="12" height="12" fill="#f59e0b"/><text x="372" y="19" font-size="13">Task 3</text>
+            <g font-size="11" font-weight="700" text-anchor="middle">
+              <rect class="bar-grow" x="62" y="96" width="18" height="164" fill="#60a5fa"/><rect class="bar-grow" x="82" y="154" width="18" height="106" fill="#0b6e68"/><text x="91" y="148" fill="#b91c1c">48%</text><rect class="bar-grow" x="102" y="136" width="18" height="124" fill="#f59e0b"/><text x="91" y="282">N-Pre Vis</text>
+              <rect class="bar-grow" x="138" y="57" width="18" height="203" fill="#60a5fa"/><rect class="bar-grow" x="158" y="79" width="18" height="181" fill="#0b6e68"/><rect class="bar-grow" x="178" y="107" width="18" height="153" fill="#f59e0b"/><text x="167" y="282">N-Pre Aud</text>
+              <rect class="bar-grow" x="214" y="64" width="18" height="196" fill="#60a5fa"/><rect class="bar-grow" x="234" y="77" width="18" height="183" fill="#0b6e68"/><rect class="bar-grow" x="254" y="127" width="18" height="133" fill="#f59e0b"/><text x="243" y="282">N-Pre Multi</text>
+              <rect class="bar-grow" x="290" y="105" width="18" height="155" fill="#60a5fa"/><rect class="bar-grow" x="310" y="150" width="18" height="110" fill="#0b6e68"/><text x="319" y="144" fill="#b91c1c">50%</text><rect class="bar-grow" x="330" y="109" width="18" height="151" fill="#f59e0b"/><text x="319" y="282">Pre Vis</text>
+              <rect class="bar-grow" x="366" y="61" width="18" height="199" fill="#60a5fa"/><rect class="bar-grow" x="386" y="81" width="18" height="179" fill="#0b6e68"/><rect class="bar-grow" x="406" y="120" width="18" height="140" fill="#f59e0b"/><text x="395" y="282">Pre Aud</text>
+              <rect class="bar-grow" x="442" y="54" width="18" height="206" fill="#60a5fa"/><text x="448" y="47">94%</text>
+              <rect class="bar-grow" x="462" y="48" width="18" height="212" fill="#0b6e68"/><text x="472" y="38" fill="#0b6e68">96.3%</text>
+              <rect class="bar-grow" x="482" y="72" width="18" height="188" fill="#f59e0b"/><text x="495" y="65">85%</text>
+              <text x="471" y="282" fill="#0b6e68">Pre+Multi</text>
+            </g>
+          </svg>
+          <div class="fig-note"><strong>Table 1</strong> · Task success over 720 real-robot trials.</div>
+        </div>
+        <div class="res-card">
+          <div class="res-num">91.8%</div>
+          <div class="res-lbl">average task success with <strong>Pre + Multi</strong></div>
+          <ul class="res-list">
+            <li>Flexible Task 2: <strong>50% → 96%</strong></li>
+            <li>Vision alone fails when the order changes</li>
+          </ul>
+        </div>
+      </div>
+    
+      </div>
+    </section>
+
+    <!-- SLIDE 21: Results: Time Efficiency -->
+    <section data-slide-num="21" data-title="Results: Time Efficiency">
+      <div class="slide-inner">
+        <div class="top-accent"></div>
+      <div class="s-head full"><div class="s-kicker">7 · Results (3/4)</div><h2 class="s-title">15.9% Faster Task Completion (Table 4)</h2></div>
+      <div class="col-wide-l" style="align-items:center;">
+        <div class="media-wrap" style="gap:8px;">
+          <svg viewBox="0 0 520 270" style="width:100%; max-height:355px;">
+            <rect x="415" y="20" width="95" height="210" fill="#e6f5f3"/>
+            <line x1="46" y1="230" x2="510" y2="230" stroke="#333" stroke-width="1.5"/>
+            <text x="38" y="234" text-anchor="end" font-size="12">0%</text><text x="38" y="134" text-anchor="end" font-size="12">50%</text><text x="38" y="34" text-anchor="end" font-size="12">100%</text>
+            <g font-size="10.5" font-weight="700" text-anchor="middle">
+              <rect class="bar-grow" x="58" y="72" width="17" height="158" fill="#60a5fa"/><rect class="bar-grow" x="77" y="56" width="17" height="174" fill="#0b6e68"/><rect class="bar-grow" x="96" y="124" width="17" height="106" fill="#f59e0b"/><text x="86" y="250">N-Pre Vis</text>
+              <rect class="bar-grow" x="132" y="70" width="17" height="160" fill="#60a5fa"/><rect class="bar-grow" x="151" y="71" width="17" height="159" fill="#0b6e68"/><rect class="bar-grow" x="170" y="105" width="17" height="125" fill="#f59e0b"/><text x="160" y="250">N-Pre Aud</text>
+              <rect class="bar-grow" x="206" y="78" width="17" height="152" fill="#60a5fa"/><rect class="bar-grow" x="225" y="85" width="17" height="145" fill="#0b6e68"/><rect class="bar-grow" x="244" y="140" width="17" height="90" fill="#f59e0b"/><text x="234" y="250">N-Pre Multi</text>
+              <rect class="bar-grow" x="280" y="79" width="17" height="151" fill="#60a5fa"/><rect class="bar-grow" x="299" y="69" width="17" height="161" fill="#0b6e68"/><rect class="bar-grow" x="318" y="133" width="17" height="97" fill="#f59e0b"/><text x="308" y="250">Pre Vis</text>
+              <rect class="bar-grow" x="354" y="86" width="17" height="144" fill="#60a5fa"/><rect class="bar-grow" x="373" y="82" width="17" height="148" fill="#0b6e68"/><rect class="bar-grow" x="392" y="143" width="17" height="87" fill="#f59e0b"/><text x="382" y="250">Pre Aud</text>
+              <rect class="bar-grow" x="428" y="95" width="17" height="135" fill="#60a5fa"/><text x="434" y="89">67%</text>
+              <rect class="bar-grow" x="447" y="98" width="17" height="132" fill="#0b6e68"/><text x="456" y="92" fill="#0b6e68">66%</text>
+              <rect class="bar-grow" x="466" y="151" width="17" height="79" fill="#f59e0b"/><text x="478" y="145">39%</text>
+              <text x="456" y="250" fill="#0b6e68">Pre+Multi</text>
+            </g>
+          </svg>
+          <div class="fig-note"><strong>Table 4</strong> · Completion time, normalized (lower is better).</div>
+        </div>
+        <div class="res-card">
+          <div class="res-num">15.9%</div>
+          <div class="res-lbl">faster task completion with <strong>Pre + Multi</strong></div>
+          <ul class="res-list">
+            <li>Fastest on <strong>all 3 tasks</strong></li>
+            <li>Parts are ready before the human asks</li>
+          </ul>
+        </div>
+      </div>
+    
+      </div>
+    </section>
+
+    <!-- SLIDE 22: Results: User Survey & Satisfaction -->
+    <section data-slide-num="22" data-title="Results: User Survey & Satisfaction">
+      <div class="slide-inner">
+        <div class="top-accent"></div>
+      <div class="s-head full"><div class="s-kicker">7 · Results (4/4)</div><h2 class="s-title">84% Overall User Satisfaction Across 6 Dimensions (Fig. 6)</h2></div>
+      <div style="display:grid; grid-template-columns:1.05fr 0.95fr; gap:20px; flex:1; min-height:0; align-items:center;">
+        <div class="media-wrap" style="gap:8px;">
+          <img src="slides_assets/paper/user_expectation_radar.png" style="max-height:365px;" alt="User survey radar"/>
+          <div class="fig-note"><strong>Fig. 6</strong> · 5-point user ratings: ours <strong>4.1</strong> vs. baselines 3.2 on average.</div>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:6px; justify-content:center;">
+          <div class="res-card" style="padding:10px 16px; flex-direction:row; align-items:center; gap:16px; margin-bottom:4px;">
+            <div class="res-num" style="font-size:52px;">84%</div>
+            <div class="res-lbl" style="margin:0; font-size:17px;">overall satisfaction<br/><strong>Highest score on all 6 questions</strong></div>
+          </div>
+          <div class="q-row"><span><strong>Q1 · Responsive:</strong> &ldquo;Robot easily responds to my request.&rdquo;</span><strong style="color:var(--teal); white-space:nowrap;">3.9 vs 3.2</strong></div>
+          <div class="q-row"><span><strong>Q2 · Low Error:</strong> &ldquo;Error or misunderstanding rate was low.&rdquo;</span><strong style="color:var(--teal); white-space:nowrap;">3.9 vs 3.3</strong></div>
+          <div class="q-row"><span><strong>Q3 · Natural:</strong> &ldquo;Interact based on what felt most natural.&rdquo;</span><strong style="color:var(--teal); white-space:nowrap;">4.4 vs 3.4</strong></div>
+          <div class="q-row"><span><strong>Q4 · Task Focus:</strong> &ldquo;More focused on assembling than robot.&rdquo;</span><strong style="color:var(--teal); white-space:nowrap;">3.7 vs 2.9</strong></div>
+          <div class="q-row"><span><strong>Q5 · Full-Day Use:</strong> &ldquo;Willing to work with framework all day.&rdquo;</span><strong style="color:var(--teal); white-space:nowrap;">4.4 vs 2.7</strong></div>
+          <div class="q-row"><span><strong>Q6 · Satisfaction:</strong> &ldquo;Satisfied working under this framework.&rdquo;</span><strong style="color:var(--teal); white-space:nowrap;">4.2 vs 3.2</strong></div>
+        </div>
+      </div>
+    
+      </div>
+    </section>
+
+    <!-- SLIDE 23: Demo: Real-Robot Assembly Video (Full Toy-Car Demo) -->
+    <section data-slide-num="23" data-title="Demo: Real-Robot Assembly Video">
+      <div class="slide-inner">
+        <div class="top-accent"></div>
+      <div class="s-head full"><div class="s-kicker">8 · Demo (1/2)</div><h2 class="s-title">Real-Robot Assembly Demonstration (Full Toy-Car Build)</h2></div>
+      <div class="col-wide-l">
+        <div class="media-wrap">
+          <video src="slides_assets/demo_full_car.mp4" poster="slides_assets/poster_demo_full_car.png" data-autoplay controls loop muted playsinline style="width:100%; max-height:460px; border-radius:6px; border:1px solid #cbd5e1; background:#0f172a;"></video>
+        </div>
+        <ul class="acad">
+          <li>Complete 4-stage build: Bottom → Middle &amp; Top → Wheels</li>
+          <li>Human leads build pace &amp; flexible stage order</li>
+          <li>Vision delivers matching tubes &amp; supports screw tightening</li>
+          <li>Robot rotates &amp; lifts chassis for final wheel mounting</li>
+        </ul>
+      </div>
+    
+      </div>
+    </section>
+
+    <!-- SLIDE 24: Demo: Interactive Decision Walkthrough -->
+    <section data-slide-num="24" data-title="Demo: Interactive Decision Walkthrough">
+      <div class="slide-inner">
+        <div class="top-accent"></div>
+      <div class="s-head full"><div class="s-kicker">8 · Demo (2/2)</div><h2 class="s-title">Interactive Walkthrough: Priority Resolution &amp; Car Parts</h2></div>
+      <div class="col-wide-r">
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <button class="sim-btn" id="sb-conn" onclick="simAct('conn')"><span>1. Reach Connectors</span><span>→</span></button>
+          <button class="sim-btn" id="sb-long" onclick="simAct('long')"><span>2. Say "Long" (Override)</span><span>→</span></button>
+          <button class="sim-btn" id="sb-screw" onclick="simAct('screw')"><span>3. Reach Screws</span><span>→</span></button>
+          <button class="sim-btn" id="sb-spin" onclick="simAct('spin')"><span>4. Say "Spin" (Rotate 90°)</span><span>→</span></button>
+          <button class="sim-btn" id="sb-wheel" onclick="simAct('wheel')"><span>5. Reach Wheels (Lift)</span><span>→</span></button>
+          <button class="sim-btn" id="sb-stop" onclick="simAct('stop')"><span>6. Say "Stop" (Halt)</span><span>!</span></button>
+          <div style="display:flex; gap:8px; margin-top:6px;">
+            <button class="q-btn" id="btn-sim-auto" style="flex:1; padding:7px; font-weight:700;" onclick="runSim()">▶ Auto-Play</button>
+            <button class="q-btn" style="padding:7px;" onclick="simAct('reset')">Reset</button>
+          </div>
+        </div>
+        <div class="media-wrap">
+          <svg viewBox="0 0 640 315" style="width:100%; max-height:420px; border:1px solid #cbd5e1; border-radius:4px;">
+            <rect x="18" y="20" width="175" height="72" rx="6" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.8"/><text x="105" y="45" text-anchor="middle" font-size="12" font-weight="700" fill="#1d4ed8">③ Progress (V_A)</text><text id="s-va" x="105" y="70" text-anchor="middle" font-size="13.5" font-weight="700">Bottom Built · Short #1</text>
+            <rect x="18" y="120" width="175" height="72" rx="6" fill="#fef9e7" stroke="#b45309" stroke-width="1.8"/><text x="105" y="145" text-anchor="middle" font-size="12" font-weight="700" fill="#b45309">② Motion (V_H)</text><text id="s-vh" x="105" y="170" text-anchor="middle" font-size="13.5" font-weight="700" fill="#555">No Action</text>
+            <rect x="18" y="220" width="175" height="72" rx="6" fill="#f5f3ff" stroke="#6d28d9" stroke-width="1.8"/><text x="105" y="245" text-anchor="middle" font-size="12" font-weight="700" fill="#6d28d9">① Speech (O_A)</text><text id="s-oa" x="105" y="270" text-anchor="middle" font-size="13.5" font-weight="700" fill="#555">— Silent —</text>
+            <path d="M195 56 L262 146" stroke="#1d4ed8" stroke-width="2.2" class="flow"/>
+            <path d="M195 156 L262 156" stroke="#b45309" stroke-width="2.2" class="flow"/>
+            <path d="M195 256 L262 166" stroke="#6d28d9" stroke-width="2.2" class="flow"/>
+            <rect x="266" y="114" width="136" height="84" rx="6" fill="#0f2334"/><text x="334" y="144" text-anchor="middle" font-size="12" font-weight="700" fill="#5eead4">F_plan Output</text><text id="s-plan" x="334" y="170" text-anchor="middle" font-size="13.5" font-weight="700" fill="#fff">Standby</text>
+            <path d="M404 156 L444 156" stroke="#0b6e68" stroke-width="2.5" class="flow" marker-end="url(#mTeal)"/>
+            <rect x="448" y="20" width="174" height="272" rx="6" fill="#f8fafc" stroke="#cbd5e1"/><text x="535" y="42" text-anchor="middle" font-size="13" font-weight="700">KINOVA GEN3 Arm</text>
+            <rect x="510" y="232" width="50" height="14" fill="#334155"/>
+            <g id="sim-arm" style="transition: transform 0.6s ease; transform-box: view-box; transform-origin: 535px 232px;">
+              <line x1="535" y1="232" x2="535" y2="172" stroke="#cbd5e1" stroke-width="11" stroke-linecap="round"/>
+              <circle cx="535" cy="172" r="6" fill="#0b6e68"/>
+              <line x1="535" y1="172" x2="505" y2="128" stroke="#94a3b8" stroke-width="9" stroke-linecap="round"/>
+              <path d="M498 122 L494 110 M512 122 L516 110" stroke="#111" stroke-width="3" stroke-linecap="round"/>
+              <g id="obj-short" opacity="0"><rect x="484" y="96" width="44" height="15" rx="5" fill="#d98fa8" stroke="#831843" stroke-width="1.2"/><circle cx="497" cy="103.5" r="2.6" fill="#1e293b"/><circle cx="515" cy="103.5" r="2.6" fill="#1e293b"/></g>
+              <g id="obj-long" opacity="0"><rect x="464" y="95" width="84" height="15" rx="5" fill="#9d6b8e" stroke="#4a044e" stroke-width="1.2"/><circle cx="480" cy="102.5" r="2.4" fill="#1e293b"/><circle cx="532" cy="102.5" r="2.4" fill="#1e293b"/></g>
+              <g id="obj-car" opacity="0" style="transition: transform 0.6s ease; transform-box: view-box; transform-origin: 505px 96px;">
+                <rect x="472" y="78" width="66" height="8" rx="3" fill="#e5e7eb" stroke="#475569"/>
+                <rect x="472" y="104" width="66" height="8" rx="3" fill="#9d6b8e" stroke="#4a044e"/>
+                <rect x="472" y="78" width="8" height="34" rx="3" fill="#d98fa8" stroke="#831843"/>
+                <rect x="530" y="78" width="8" height="34" rx="3" fill="#6b7280" stroke="#1f2937"/>
+                <circle cx="475" cy="82" r="5" fill="#111827"/><circle cx="535" cy="82" r="5" fill="#111827"/>
+                <circle cx="475" cy="108" r="5" fill="#111827"/><circle cx="535" cy="108" r="5" fill="#111827"/>
+                <g id="obj-wheels" opacity="0"><ellipse cx="466" cy="108" rx="6" ry="13" fill="#16a34a" stroke="#064e3b"/><ellipse cx="544" cy="108" rx="6" ry="13" fill="#2563eb" stroke="#1e3a8a"/><ellipse cx="544" cy="82" rx="5" ry="11" fill="#eab308" stroke="#713f12"/></g>
+              </g>
+            </g>
+            <text id="s-rob" x="535" y="272" text-anchor="middle" font-size="12.5" font-weight="700">Holding Position</text>
+          </svg>
+          <div id="sim-cap" class="cap">Click a step on the left or press Auto-Play.</div>
+        </div>
+      </div>
+    
+      </div>
+    </section>
+
+    <!-- SLIDE 25: Takeaways, Limitations & Future Work -->
+    <section data-slide-num="25" data-title="Takeaways, Limitations & Future Work">
+      <div class="slide-inner">
+        <div class="top-accent"></div>
+      <div class="s-head full"><div class="s-kicker">9 · Takeaways</div><h2 class="s-title">Takeaways, Limitations &amp; Future Work</h2></div>
+      <div style="display:grid; grid-template-columns:1.15fr 0.85fr; gap:28px; flex:1; min-height:0; align-items:center;">
+        <div style="display:flex; flex-direction:column; gap:18px;">
+          <ul class="acad" style="gap:16px;">
+            <li><strong>Progress + intent together</strong> → right part, at the right time</li>
+            <li><strong>Vision + speech</strong> beats either one alone</li>
+            <li><strong>Robust in the real world:</strong> handles order changes &amp; bystanders</li>
+          </ul>
+          <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:12px;">
+            <div class="res-card" style="padding:12px; align-items:center; gap:2px;"><div class="res-num" style="font-size:46px;">91.8%</div><div class="res-lbl" style="margin:0;">task success</div></div>
+            <div class="res-card" style="padding:12px; align-items:center; gap:2px;"><div class="res-num" style="font-size:46px;">15.9%</div><div class="res-lbl" style="margin:0;">faster</div></div>
+            <div class="res-card" style="padding:12px; align-items:center; gap:2px;"><div class="res-num" style="font-size:46px;">84%</div><div class="res-lbl" style="margin:0;">user satisfaction</div></div>
+          </div>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:16px;">
+          <div class="card-soft" style="border-left:4px solid var(--amber);">
+            <div style="font-size:16px; font-weight:700; color:var(--amber); margin-bottom:8px;">Limitations</div>
+            <ul class="sum-list">
+              <li>One assembly task, known CAD parts</li>
+              <li>Heavy occlusion hurts pose estimation</li>
+              <li>Fixed priority rule</li>
+            </ul>
+          </div>
+          <div class="card-soft" style="border-left:4px solid var(--blue);">
+            <div style="font-size:16px; font-weight:700; color:var(--blue); margin-bottom:8px;">Future Work · Agentic HRC</div>
+            <ul class="sum-list">
+              <li>Expose perception &amp; robot skills as callable tools</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    
+      </div>
+    </section>
+
+    <!-- SLIDE 26: Thank You! & Q&A (Extracted CMU RI + ICL Template) -->
+    <section data-slide-num="26" data-title="Thank You! & Q&A">
+      <div class="slide-inner title-tpl">
+        <div class="tpl-bar-top">
+          <div style="height:7px; background:#FFAD00;"></div>
+          <div style="height:20px; background:#4D4D4D;"></div>
+          <div style="height:10px; background:#900020;"></div>
+        </div>
+        <div class="col-wide-l" style="padding-top:6px; align-items:center;">
+          <div style="display:flex; flex-direction:column; gap:16px;">
+            <div style="font-size:15px; font-weight:700; color:var(--cmu-red); letter-spacing:0.3px;">IFAC CPHS 2026 &nbsp;·&nbsp; Carnegie Mellon University</div>
+            <h1 style="font-family:'Times New Roman', Georgia, serif; font-size:52px; font-weight:700; color:#000; line-height:1.1; margin:0; text-transform:none;">
+              Thank You!
+            </h1>
+            <div style="font-family:'Times New Roman', Georgia, serif; font-size:24px; color:#334155; font-style:italic;">
+              Questions &amp; Discussion Welcome
+            </div>
+            <div style="width:92px; height:3.5px; background:var(--cmu-red);"></div>
+            <div style="font-size:17px; color:#1e293b; line-height:1.45;">
+              <strong>Robustifying Long-Term Human–Robot Collaboration through an Intent- and Progress-Aware Framework</strong><br/>
+              <span style="font-size:15px; color:#475569;">Peiqi Yu<sup>†</sup>, Yuner Zhang<sup>†</sup>, Abulikemu Abuduweili, Jianlin Dou, Ruixuan Liu, and Changliu Liu</span>
+            </div>
+          </div>
+          <div class="media-wrap" style="gap:12px;">
+            <img src="slides_assets/paper/experimental_setup4.png" style="max-height:330px; border:1px solid #cbd5e1; border-radius:6px;" alt="HRC Workcell"/>
+          </div>
+        </div>
+        <img src="slides_assets/tpl/s1_0.png" style="position:absolute; left:36px; bottom:56px; height:86px; width:auto;" alt="The Robotics Institute"/>
+        <img src="slides_assets/tpl/m0_title_lay_4.png" style="position:absolute; left:132px; bottom:60px; height:22px; width:auto;" alt="Carnegie Mellon University"/>
+        <img src="slides_assets/tpl/m0_title_lay_3.png" style="position:absolute; right:34px; bottom:50px; height:94px; width:auto;" alt="Intelligent Control Lab"/>
+        <div class="tpl-bar-bot">
+          <div style="height:10px; background:#4D4D4D;"></div>
+          <div style="height:24px; background:#900020;"></div>
+          <div style="height:7px; background:#FFAD00;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 27: Backup: Complete Sub-Task Graph -->
+    <section data-slide-num="27" data-title="Backup: Complete Sub-Task Graph">
+      <div class="slide-inner">
+        <div class="top-accent"></div>
+      <div class="s-head full"><div class="s-kicker">Backup 1</div><h2 class="s-title">Complete Long-Term &amp; Short-Term Task Graph</h2></div>
+      <div class="media-wrap"><img src="slides_assets/paper/big_task_graph.png" style="max-height:485px;" alt="Big task graph"/></div>
+    
+      </div>
+    </section>
+
+    <!-- SLIDE 28: Backup: Mutual Information Proof -->
+    <section data-slide-num="28" data-title="Backup: Mutual Information Proof">
+      <div class="slide-inner">
+        <div class="top-accent"></div>
+      <div class="s-head full"><div class="s-kicker">Backup 2</div><h2 class="s-title">Information-Theoretic Bound: Multimodal Mutual Information (Appendix A)</h2></div>
+      <div class="center-col" style="align-items:stretch; gap:18px; padding:10px 30px;">
+        <div class="eq-row" style="grid-template-columns:1fr;"><div class="eq-math"><strong>1.</strong> &nbsp; I(g; O<sub>V</sub>, O<sub>A</sub>) = H(g) − H(g | O<sub>V</sub>, O<sub>A</sub>)</div></div>
+        <div class="eq-row" style="grid-template-columns:1fr;"><div class="eq-math"><strong>2.</strong> &nbsp; H(g | O<sub>V</sub>) − H(g | O<sub>V</sub>, O<sub>A</sub>) = H(g, O<sub>V</sub> | O<sub>A</sub>) + H(O<sub>A</sub> | O<sub>V</sub>) &gt; 0</div></div>
+        <div class="eq-row" style="grid-template-columns:1fr; border-left-color:var(--teal); background:var(--teal-l);"><div class="eq-math"><strong>3.</strong> &nbsp; I(g; O<sub>V</sub>, O<sub>A</sub>) ≥ max { I(g; O<sub>V</sub>), I(g; O<sub>A</sub>) }</div></div>
+      </div>
+    
+      </div>
+    </section>
+
+    </div>
+  </div>
+
+  <script src="slides_assets/revealjs/reveal.js"></script>
+  <script src="slides_assets/revealjs/plugin/zoom.js"></script>
+  <script>
+    // Navigation wrapper (1-based slide numbers -> 0-based Reveal indices)
+    function goTo(slideNum) {
+      const maxIdx = Math.max(0, document.querySelectorAll('.reveal .slides section').length - 1);
+      const idx = Math.max(0, Math.min(maxIdx, slideNum - 1));
+      Reveal.slide(idx);
+    }
+
+    // Slide 8 step label + Reveal fragments sync
+    function updatePipeLabel() {
+      const lbl = document.getElementById('pipe-step-lbl');
+      if (!lbl) return;
+      const shown = document.querySelectorAll('#ps-2.visible, #ps-3.visible, #ps-4.visible, #ps-5b.visible').length;
+      const step = Math.min(5, shown + 1);
+      const labels = [
+        '',
+        'Step 1 / 5 · Environment & Inputs',
+        'Step 2 / 5 · Assembly Progress Update (V_A)',
+        'Step 3 / 5 · Human Pose & Action Forecast (V_H)',
+        'Step 4 / 5 · Speech Recognition (O_A)',
+        'Step 5 / 5 · Priority Fusion & Robot Control (V_R)'
+      ];
+      lbl.textContent = labels[step];
+    }
+    function stepPipe(delta) {
+      if (delta > 0) Reveal.nextFragment();
+      else Reveal.prevFragment();
+    }
+
+    // Render identical Overall Pipeline Callback miniature on Slides 10-18
+    function populateMiniMaps() {
+      document.querySelectorAll('.mini-map[data-focus]').forEach(el => {
+        const f = el.dataset.focus;
+        const hi = key => f === key;
+        const st = (key, fillOn, strokeOn) => hi(key)
+          ? `fill="${fillOn}" stroke="#dc2626" stroke-width="2.4" opacity="1"`
+          : `fill="${fillOn}" stroke="${strokeOn}" stroke-width="1" opacity="0.34"`;
+        const lbl = on => on ? '#0f172a' : '#64748b';
+        el.innerHTML = `
+          <div style="font-size:9.5px; font-weight:700; color:#475569; margin-bottom:2px; display:flex; justify-content:space-between;">
+            <span>Overall Pipeline Map</span><span style="color:#dc2626;">↩ Slide 8</span>
+          </div>
+          <svg viewBox="0 0 280 86" style="width:100%; display:block;">
+            <rect x="4" y="12" width="26" height="62" rx="3" fill="#f1f5f9" stroke="#94a3b8" opacity="0.75"/>
+            <text x="17" y="46" text-anchor="middle" font-size="8.5" font-weight="700" fill="#334155">Obs</text>
+            <path d="M30 22 L40 22 M30 47 L40 47 M30 69 L56 69" stroke="#94a3b8" stroke-width="1.2"/>
+            <rect x="42" y="8" width="54" height="22" rx="3" ${st('va', '#dbeafe', '#1d4ed8')}/>
+            <text x="69" y="22" text-anchor="middle" font-size="8.5" font-weight="700" fill="${lbl(hi('va'))}">Status Est.</text>
+            <path d="M96 19 L105 19" stroke="#64748b" stroke-width="1.2"/>
+            <rect x="106" y="8" width="52" height="22" rx="3" ${st('va', '#dbeafe', '#1d4ed8')}/>
+            <text x="132" y="22" text-anchor="middle" font-size="8.5" font-weight="700" fill="${lbl(hi('va'))}">Next Step</text>
+            <rect x="42" y="34" width="54" height="22" rx="3" ${st('pose', '#fef3c7', '#b45309')}/>
+            <text x="69" y="48" text-anchor="middle" font-size="8.5" font-weight="700" fill="${lbl(hi('pose'))}">Pose Det.</text>
+            <path d="M96 45 L105 45" stroke="#64748b" stroke-width="1.2"/>
+            <rect x="106" y="34" width="52" height="22" rx="3" ${(hi('action')||hi('adapt')||hi('gate')) ? 'fill="#fef3c7" stroke="#dc2626" stroke-width="2.4" opacity="1"' : 'fill="#fef3c7" stroke="#b45309" stroke-width="1" opacity="0.34"'}/>
+            <text x="132" y="48" text-anchor="middle" font-size="8.5" font-weight="700" fill="${lbl(hi('action')||hi('adapt')||hi('gate'))}">${hi('gate') ? 'Gate/Act' : 'Action'}</text>
+            <path d="M148 56 Q132 64 116 56" fill="none" stroke="${hi('adapt') ? '#dc2626' : '#94a3b8'}" stroke-width="${hi('adapt') ? '2' : '1'}" opacity="${hi('adapt') ? '1' : '0.35'}"/>
+            <rect x="58" y="64" width="76" height="17" rx="3" ${st('fusion', '#f3e8ff', '#6d28d9')}/>
+            <text x="96" y="75.5" text-anchor="middle" font-size="8" font-weight="700" fill="${lbl(hi('fusion'))}">Speech O_A</text>
+            <path d="M158 19 L174 19 L174 34 M158 45 L170 45 M134 72 L174 72 L174 58" fill="none" stroke="#94a3b8" stroke-width="1.2"/>
+            <rect x="172" y="32" width="48" height="26" rx="3" ${st('fusion', '#dcfce7', '#16a34a')}/>
+            <text x="196" y="48" text-anchor="middle" font-size="8.5" font-weight="700" fill="${lbl(hi('fusion'))}">Plan F</text>
+            <path d="M220 45 L228 45" stroke="#94a3b8" stroke-width="1.2"/>
+            <rect x="228" y="32" width="48" height="26" rx="3" ${st('fusion', '#fed7aa', '#c2410c')}/>
+            <text x="252" y="48" text-anchor="middle" font-size="8.5" font-weight="700" fill="${lbl(hi('fusion'))}">Robot V_R</text>
+          </svg>`;
+      });
+    }
+    populateMiniMaps();
+
+    function populateCmuFooters() {
+      document.querySelectorAll('.reveal .slides section').forEach(sec => {
+        const inner = sec.querySelector('.slide-inner');
+        if (!inner || sec.dataset.slideNum === '1' || inner.classList.contains('title-tpl') || inner.querySelector('.cmu-footer')) return;
+        const f = document.createElement('div');
+        f.className = 'cmu-footer';
+        f.innerHTML = `
+          <div class="bar-crimson"></div>
+          <div class="bar-gray"></div>
+          <div class="bar-gold"></div>
+          <img class="ri-wordmark" src="slides_assets/tpl/m1_master_6.png" alt="Carnegie Mellon University · The Robotics Institute"/>
+          <img class="icl-badge" src="slides_assets/tpl/m1_master_5.png" alt="Intelligent Control Lab"/>`;
+        inner.appendChild(f);
+      });
+    }
+    populateCmuFooters();
+
+    // Slide 6 Task Graph toggle
+    let pMode = 1;
+    function togglePlan() {
+      pMode = pMode === 1 ? 2 : 1;
+      const lbl = document.getElementById('tg-lbl');
+      const p1 = ['tg-p1a','tg-p1b','tg-p1c'].map(id => document.getElementById(id));
+      const p2 = ['tg-p2a','tg-p2b','tg-p2c'].map(id => document.getElementById(id));
+      if (pMode === 1) {
+        lbl.textContent = 'Plan 1: Bottom → Middle → Top → Wheels'; lbl.style.color = '#b45309';
+        p1.forEach(e => { e.setAttribute('opacity','1'); e.setAttribute('stroke-width','3'); e.classList.add('flow'); });
+        p2.forEach(e => { e.setAttribute('opacity','0.28'); e.setAttribute('stroke-width','2'); e.classList.remove('flow'); });
+      } else {
+        lbl.textContent = 'Plan 2: Bottom → Top → Middle → Wheels'; lbl.style.color = '#0b6e68';
+        p2.forEach(e => { e.setAttribute('opacity','1'); e.setAttribute('stroke-width','3'); e.classList.add('flow'); });
+        p1.forEach(e => { e.setAttribute('opacity','0.28'); e.setAttribute('stroke-width','2'); e.classList.remove('flow'); });
+      }
+    }
+
+    // Slide 13: Live DLinear 5->5 Forecast Animation (scaled cleanly to 440x260)
+    let dlRAF = null;
+    function startDLinearAnim() {
+      if (dlRAF) cancelAnimationFrame(dlRAF);
+      const cv = document.getElementById('cv-dlinear'); if (!cv) return;
+      const ctx = cv.getContext('2d');
+      const T = 80;
+      const fx = i => 42 + (i/T)*322;
+      const fy = i => 210 - 134*Math.sin((i/T)*Math.PI*0.65);
+      let step = 6;
+      function frame() {
+        ctx.clearRect(0, 0, cv.width, cv.height);
+        ctx.fillStyle = '#fef3c7'; ctx.strokeStyle = '#b45309'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(384, 82, 30, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#b45309'; ctx.font = 'bold 11.5px Arial'; ctx.fillText('Target Bin', 356, 126);
+
+        ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 2; ctx.setLineDash([4,4]);
+        ctx.beginPath();
+        for (let i=0; i<=step; i++) { if(i===0) ctx.moveTo(fx(i),fy(i)); else ctx.lineTo(fx(i),fy(i)); }
+        ctx.stroke(); ctx.setLineDash([]);
+
+        ctx.strokeStyle = '#1d4ed8'; ctx.lineWidth = 3.2; ctx.beginPath();
+        for (let i=Math.max(0,step-5); i<=step; i++) {
+          if (i===Math.max(0,step-5)) ctx.moveTo(fx(i),fy(i)); else ctx.lineTo(fx(i),fy(i));
+        }
+        ctx.stroke();
+        for (let i=Math.max(0,step-5); i<=step; i++) { ctx.fillStyle='#1d4ed8'; ctx.beginPath(); ctx.arc(fx(i),fy(i),4,0,Math.PI*2); ctx.fill(); }
+
+        ctx.strokeStyle = '#b45309'; ctx.lineWidth = 3.2; ctx.beginPath();
+        for (let j=0; j<=5; j++) {
+          const idx = Math.min(T, step+j);
+          if (j===0) ctx.moveTo(fx(idx),fy(idx)); else ctx.lineTo(fx(idx),fy(idx));
+        }
+        ctx.stroke();
+        for (let j=1; j<=5; j++) { const idx = Math.min(T, step+j); ctx.fillStyle='#b45309'; ctx.fillRect(fx(idx)-3.5,fy(idx)-3.5,7,7); }
+
+        ctx.font = 'bold 12px Arial';
+        ctx.fillStyle = '#1d4ed8'; ctx.fillText('● 5 Observed Frames', 14, 22);
+        ctx.fillStyle = '#b45309'; ctx.fillText('■ 5 Predicted (DLinear)', 160, 22);
+
+        if (step < T - 6) { step += 0.5; dlRAF = requestAnimationFrame(frame); }
+      }
+      dlRAF = requestAnimationFrame(frame);
+    }
+
+    // Slide 14: Live Online Adaptation Animation (scaled cleanly to 440x255)
+    let adRAF = null;
+    function startAdaptAnim() {
+      if (adRAF) cancelAnimationFrame(adRAF);
+      const cv = document.getElementById('cv-adapt'); if (!cv) return;
+      const ctx = cv.getContext('2d');
+      let tick = 0;
+      function frame() {
+        ctx.clearRect(0, 0, cv.width, cv.height);
+        const p = Math.min(1, tick / 110);
+        const mse = (1.2574 - (1.2574 - 1.017) * p).toFixed(3);
+
+        ctx.strokeStyle = '#0b6e68'; ctx.lineWidth = 3.2; ctx.beginPath();
+        for (let i=0; i<=60; i++) {
+          const x = 42 + i*5.6, y = 198 - 126*Math.pow(i/60, 0.72);
+          if (i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+        }
+        ctx.stroke();
+
+        const drift = 44 * (1 - p);
+        ctx.strokeStyle = '#b45309'; ctx.lineWidth = 2.8; ctx.setLineDash([6,4]); ctx.beginPath();
+        for (let i=0; i<=60; i++) {
+          const x = 42 + i*5.6, y = 198 - 126*Math.pow(i/60, 0.72) + drift*(i/60);
+          if (i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+        }
+        ctx.stroke(); ctx.setLineDash([]);
+
+        if (p < 0.95) {
+          ctx.strokeStyle = '#b91c1c'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(356, 74); ctx.lineTo(356, 74 + drift*0.9); ctx.stroke();
+          ctx.fillStyle = '#b91c1c'; ctx.font = 'bold 11.5px Arial'; ctx.fillText('L2 Error', 364, 80 + drift*0.45);
+        }
+
+        ctx.font = 'bold 12px Arial';
+        ctx.fillStyle = '#0b6e68'; ctx.fillText('— Unseen User Motion', 16, 22);
+        ctx.fillStyle = '#b45309'; ctx.fillText('-- Adapted Forecast', 180, 22);
+        ctx.fillStyle = '#0f2334'; ctx.font = 'bold 13.5px Arial';
+        ctx.fillText(`Live Pose MSE: ${mse}  (${p>=1 ? '-19.1% Converged!' : 'Updating online...'})`, 16, 238);
+
+        if (tick < 115) { tick++; adRAF = requestAnimationFrame(frame); }
+      }
+      adRAF = requestAnimationFrame(frame);
+    }
+
+    // Slide 24 Interactive Paper-Object Simulator
+    const simData = {
+      reset: { va:'Bottom Built · Short #1', vh:'No Action', oa:'— Silent —', plan:'Standby', rob:'Holding Position', arm:'rotate(0deg)', obj:'none', carRot:'rotate(0deg)', wheels:0, cap:'Click a step on the left or press Auto-Play.' },
+      conn:  { va:'Bottom Built · Short #1', vh:'Reach Connectors (97%)', oa:'— Silent —', plan:'Deliver Short Tube', rob:'Delivering Pink Short Tube', arm:'rotate(-26deg)', obj:'short', carRot:'rotate(0deg)', wheels:0, cap:'Motion triggers handoff; GCN ranks the pink perforated short tube #1.' },
+      long:  { va:'Bottom Built · Short #1', vh:'Reach Connectors (97%)', oa:'"LONG" (Override!)', plan:'Override → Long Tube', rob:'Delivering Long Tube', arm:'rotate(22deg)', obj:'long', carRot:'rotate(0deg)', wheels:0, cap:'Speech overrides the graph prior → robot delivers the long tube.' },
+      screw: { va:'Tubes Inserted', vh:'Reach Screws (94%)', oa:'— Silent —', plan:'Hold Toy-Car Frame', rob:'Holding Car Chassis', arm:'rotate(-10deg)', obj:'car', carRot:'rotate(0deg)', wheels:0, cap:'At the screw stage, the robot holds the tube-and-connector frame steady.' },
+      spin:  { va:'Tightening Screws', vh:'Tightening', oa:'"SPIN"', plan:'Rotate Frame 90°', rob:'Rotating Car Frame 90°', arm:'rotate(18deg)', obj:'car', carRot:'rotate(90deg)', wheels:0, cap:'Saying "Spin" rotates the toy-car frame 90° for the next screw side.' },
+      wheel: { va:'Body Complete', vh:'Reach Wheels (92%)', oa:'— Silent —', plan:'Lift Car Body', rob:'Lifting Car for Wheels', arm:'rotate(-36deg)', obj:'car', carRot:'rotate(0deg)', wheels:1, cap:'Body complete → robot lifts the frame so wheels can be installed.' },
+      stop:  { va:'Any Build State', vh:'Any Motion', oa:'"STOP" (Halt)', plan:'HALT MOTION', rob:'Stopped Safely', arm:'rotate(0deg)', obj:'none', carRot:'rotate(0deg)', wheels:0, cap:'Explicit "Stop" halts robot motion immediately.' }
+    };
+    let simTimers = [];
+    function clearSimTimers() {
+      simTimers.forEach(clearTimeout);
+      simTimers = [];
+      const ab = document.getElementById('btn-sim-auto');
+      if (ab) ab.textContent = '▶ Auto-Play';
+    }
+    function simAct(k, keepTimers) {
+      if (!keepTimers) clearSimTimers();
+      const d = simData[k];
+      document.getElementById('s-va').textContent = d.va;
+      document.getElementById('s-vh').textContent = d.vh;
+      document.getElementById('s-oa').textContent = d.oa;
+      document.getElementById('s-plan').textContent = d.plan;
+      document.getElementById('s-rob').textContent = d.rob;
+      document.getElementById('sim-arm').style.transform = d.arm;
+      document.getElementById('obj-short').setAttribute('opacity', d.obj==='short' ? 1 : 0);
+      document.getElementById('obj-long').setAttribute('opacity', d.obj==='long' ? 1 : 0);
+      const car = document.getElementById('obj-car');
+      car.setAttribute('opacity', d.obj==='car' ? 1 : 0);
+      car.style.transform = d.carRot;
+      document.getElementById('obj-wheels').setAttribute('opacity', d.wheels);
+      document.getElementById('sim-cap').textContent = d.cap;
+      document.querySelectorAll('.sim-btn').forEach(b => b.classList.remove('sel'));
+      const b = document.getElementById('sb-' + k); if (b) b.classList.add('sel');
+    }
+    function runSim() {
+      simAct('reset');
+      const ab = document.getElementById('btn-sim-auto');
+      const seq = ['conn', 'long', 'screw', 'spin', 'wheel', 'stop'];
+      seq.forEach((step, idx) => {
+        simTimers.push(setTimeout(() => {
+          simAct(step, true);
+          if (ab) ab.textContent = idx < seq.length - 1 ? `▶ Playing ${idx + 1}/${seq.length}` : '▶ Auto-Play';
+        }, 180 + idx * 1700));
+      });
+    }
+
+    Reveal.initialize({
+      width: 1280,
+      height: 720,
+      margin: 0.02,
+      minScale: 0.2,
+      maxScale: 2.0,
+      center: true,
+      hash: true,
+      slideNumber: 'c / t',
+      controls: true,
+      progress: true,
+      transition: 'fade',
+      transitionSpeed: 'fast',
+      plugins: [ RevealZoom ]
+    });
+
+    function onSlideActive(slide, replayMedia) {
+      if (!slide) return;
+      const sNum = Number(slide.dataset.slideNum || 1);
+      if (sNum === 8) updatePipeLabel();
+      if (sNum === 13) startDLinearAnim();
+      if (sNum === 14) startAdaptAnim();
+      if (sNum === 24) runSim();
+      else clearSimTimers();
+      if (replayMedia) {
+        slide.querySelectorAll('video').forEach(v => { v.currentTime = 0; v.play().catch(()=>{}); });
+      }
+    }
+
+    Reveal.on('ready', ev => onSlideActive(ev.currentSlide, true));
+    Reveal.on('slidechanged', ev => onSlideActive(ev.currentSlide, true));
+    Reveal.on('fragmentshown', updatePipeLabel);
+    Reveal.on('fragmenthidden', updatePipeLabel);
+  </script>
+</body>
+</html>
